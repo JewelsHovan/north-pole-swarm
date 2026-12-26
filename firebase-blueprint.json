@@ -1,0 +1,253 @@
+{
+  "entities": {
+    "PlayerSave": {
+      "title": "PlayerSave",
+      "description": "Per-player cloud-synced progression, Workshop Forge upgrades, star bank, and preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the save owner.",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Commander display name.",
+          "maxLength": 40
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Workshop Star balance."
+        },
+        "unlockedStage": {
+          "type": "integer",
+          "description": "Highest unlocked campaign stage index (0-4)."
+        },
+        "stageStars": {
+          "type": "array",
+          "description": "Earned star ratings (0-3) for each of the 5 campaign stages."
+        },
+        "claimedMilestones": {
+          "type": "array",
+          "description": "IDs of claimed first-clear and mastery star bonuses."
+        },
+        "bestEndlessWave": {
+          "type": "integer",
+          "description": "Highest Endless Polar Frontier wave survived."
+        },
+        "bestDailyScore": {
+          "type": "integer",
+          "description": "Highest score achieved on the current Daily Siege."
+        },
+        "dailyDate": {
+          "type": "string",
+          "description": "UTC date key (YYYY-MM-DD) for bestDailyScore.",
+          "maxLength": 16
+        },
+        "ghostWins": {
+          "type": "integer",
+          "description": "Total Async Ghost Army Arena victories."
+        },
+        "duelWins": {
+          "type": "integer",
+          "description": "Total Live 1v1 Friend Duel victories."
+        },
+        "upgrades": {
+          "type": "object",
+          "description": "Levels (0-5) for economy, damage, health, popoff, and citadel stations."
+        },
+        "prefs": {
+          "type": "object",
+          "description": "Player audio, atmosphere, and screen-shake preferences."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp of the last save sync."
+        }
+      },
+      "required": [
+        "ownerId",
+        "stars",
+        "unlockedStage",
+        "stageStars",
+        "bestEndlessWave",
+        "upgrades",
+        "updatedAt"
+      ]
+    },
+    "GhostArmy": {
+      "title": "GhostArmy",
+      "description": "Published async PvP ghost army build timeline, Endless leaderboard score, or Daily Siege submission.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the commander who published this army.",
+          "maxLength": 128
+        },
+        "commanderName": {
+          "type": "string",
+          "description": "Public display name shown in the Arena and Leaderboard.",
+          "maxLength": 32
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether this ghost army/score is visible in public Arena listings."
+        },
+        "mode": {
+          "type": "string",
+          "description": "Submission mode: ghost, endless, or daily.",
+          "pattern": "^(ghost|endless|daily)$"
+        },
+        "stageIdx": {
+          "type": "integer",
+          "description": "Campaign stage index (0-4) where the build was recorded."
+        },
+        "powerRating": {
+          "type": "integer",
+          "description": "Computed Workshop mastery and army power rating."
+        },
+        "bestWave": {
+          "type": "integer",
+          "description": "Wave reached (used for Endless leaderboard ranking)."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Composite battle score for Arena and Daily Siege rankings."
+        },
+        "dailyKey": {
+          "type": "string",
+          "description": "YYYY-MM-DD key for daily challenges or 'all' for general entries.",
+          "maxLength": 16
+        },
+        "durationSec": {
+          "type": "integer",
+          "description": "Battle duration in seconds."
+        },
+        "timeline": {
+          "type": "array",
+          "description": "Compact list of up to 40 recorded unit spawn/stance events (e.g. '14:miner')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp when published."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "commanderName",
+        "isPublic",
+        "mode",
+        "stageIdx",
+        "powerRating",
+        "bestWave",
+        "score",
+        "dailyKey",
+        "durationSec",
+        "timeline",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DuelRoom": {
+      "title": "DuelRoom",
+      "description": "Ephemeral WebRTC peer-to-peer signaling room for live 1v1 friend duels.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "description": "6-character uppercase room invite code.",
+          "pattern": "^[A-Z0-9]{6}$"
+        },
+        "hostId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the room host.",
+          "maxLength": 128
+        },
+        "hostName": {
+          "type": "string",
+          "description": "Display name of the host commander.",
+          "maxLength": 32
+        },
+        "guestId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the challenger who joined (empty while waiting).",
+          "maxLength": 128
+        },
+        "guestName": {
+          "type": "string",
+          "description": "Display name of the challenger commander.",
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "description": "Signaling lifecycle state: waiting, answered, active, or finished.",
+          "pattern": "^(waiting|answered|active|finished)$"
+        },
+        "seed": {
+          "type": "integer",
+          "description": "Shared battle seed for synchronized duel conditions."
+        },
+        "offerSdp": {
+          "type": "string",
+          "description": "Host WebRTC SDP offer payload.",
+          "maxLength": 14000
+        },
+        "answerSdp": {
+          "type": "string",
+          "description": "Guest WebRTC SDP answer payload.",
+          "maxLength": 14000
+        },
+        "hostCandidates": {
+          "type": "array",
+          "description": "Host WebRTC ICE candidates (capped at 25 strings)."
+        },
+        "guestCandidates": {
+          "type": "array",
+          "description": "Guest WebRTC ICE candidates (capped at 25 strings)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp when the room was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp of the latest signaling update."
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostId",
+        "hostName",
+        "guestId",
+        "guestName",
+        "status",
+        "seed",
+        "offerSdp",
+        "answerSdp",
+        "hostCandidates",
+        "guestCandidates",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/playerSaves/{userId}": {
+      "schema": "PlayerSave",
+      "description": "Private cloud save document strictly owned by userId."
+    },
+    "/ghostArmies/{ghostId}": {
+      "schema": "GhostArmy",
+      "description": "Public Async Ghost PvP armies, Daily Siege scores, and Endless leaderboards."
+    },
+    "/duelRooms/{roomCode}": {
+      "schema": "DuelRoom",
+      "description": "Lightweight WebRTC P2P signaling documents for live 1v1 friend duels."
+    }
+  }
+}

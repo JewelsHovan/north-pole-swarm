@@ -1,0 +1,342 @@
+rules_version = '2';
+
+// =============================================================================
+// SNOWBRAWL FIRESTORE SECURITY RULES (PROTOTYPE)
+// =============================================================================
+// Assumed Data Model:
+// 1. Collection `playerSaves` (ID: `{userId}` == owner Firebase Auth UID):
+//    - ownerId: string (required, immutable, 1..128 chars, == userId)
+//    - displayName: string (required, 1..40 chars)
+//    - stars: int (required, 0..999999)
+//    - unlockedStage: int (required, 0..4)
+//    - stageStars: list of 5 ints (required, each 0..3)
+//    - claimedMilestones: list of strings (required, size <= 32, serialized <= 1100 chars)
+//    - bestEndlessWave: int (required, 0..999)
+//    - bestDailyScore: int (required, 0..999999)
+//    - dailyDate: string (required, 1..16 chars)
+//    - ghostWins: int (required, 0..99999)
+//    - duelWins: int (required, 0..99999)
+//    - upgrades: map { economy, damage, health, popoff, citadel } (required, each int 0..5)
+//    - prefs: map { sfx, music, nightSky, shake, muted } (required, bools / nullable nightSky)
+//    - updatedAt: timestamp (required, == request.time)
+//
+// 2. Collection `ghostArmies` (ID: `{ownerId}_ghost`, `{ownerId}_endless`, or `{ownerId}_daily_{YYYY-MM-DD}`):
+//    - ownerId: string (required, immutable, 1..128 chars, == request.auth.uid on create)
+//    - commanderName: string (required, 1..32 chars)
+//    - isPublic: bool (required)
+//    - mode: string (required, immutable, enum: 'ghost' | 'endless' | 'daily')
+//    - stageIdx: int (required, 0..4)
+//    - powerRating: int (required, 10..5000)
+//    - bestWave: int (required, 0..999)
+//    - score: int (required, 0..999999)
+//    - dailyKey: string (required, immutable, 'all' or YYYY-MM-DD, 3..16 chars)
+//    - durationSec: int (required, 1..7200)
+//    - timeline: list of strings (required, size <= 40, serialized <= 1400 chars)
+//    - createdAt: timestamp (required, immutable, == request.time on create)
+//    - updatedAt: timestamp (required, == request.time)
+//
+// 3. Collection `duelRooms` (ID: `{roomCode}` matching ^[A-Z0-9]{6}$):
+//    - roomCode: string (required, immutable, == document ID)
+//    - hostId: string (required, immutable, 1..128 chars, == request.auth.uid on create)
+//    - hostName: string (required, immutable, 1..32 chars)
+//    - guestId: string (required, '' on create, set once by challenger to request.auth.uid)
+//    - guestName: string (required, '' on create, 0..32 chars)
+//    - status: string (required, monotonic enum: 'waiting' -> 'answered' -> 'active' -> 'finished')
+//    - seed: int (required, immutable, 1..9999999)
+//    - offerSdp: string (required, immutable, 1..14000 chars)
+//    - answerSdp: string (required, '' on create, 0..14000 chars)
+//    - hostCandidates: list of strings (required, [] on create, size <= 25, serialized <= 25000 chars)
+//    - guestCandidates: list of strings (required, [] on create, size <= 25, serialized <= 25000 chars)
+//    - createdAt: timestamp (required, immutable, == request.time on create)
+//    - updatedAt: timestamp (required, == request.time)
+//
+// Access Matrix:
+// - `playerSaves/{userId}`:
+//     get: owner only; list: denied; create/update/delete: owner only (strict schema, server timestamps, bounds)
+// - `ghostArmies/{ghostId}`:
+//     get: signed-in user if doc is public, owned by caller, or missing under caller's exact canonical ID;
+//     list: signed-in user where isPublic == true or ownerId == request.auth.uid;
+//     create: owner only with exact canonical ID binding ({uid}_ghost, {uid}_endless, {uid}_daily_{YYYY-MM-DD});
+//     update/delete: owner only (strict schema, immutable identity/mode/dailyKey/createdAt)
+// - `duelRooms/{roomCode}`:
+//     get: signed-in host, joined guest, waiting open room (by exact 6-char code), or missing doc;
+//     list: denied (prevents scraping active rooms or WebRTC signaling metadata);
+//     create: signed-in host only (6-char code, empty waiting state);
+//     update: host (hostCandidates/monotonic status while not finished), joining challenger
+//             (claim empty waiting guestId + answerSdp once), or joined guest (guestCandidates while active/answered);
+//     delete: host only
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isStringInRange(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxItems, maxSerializedChars) {
+      return arr is list
+        && arr.size() <= maxItems
+        && arr.join(',').size() <= maxSerializedChars;
+    }
+
+    function isValidUpgrades(up) {
+      return up is map
+        && up.keys().hasAll(['economy', 'damage', 'health', 'popoff', 'citadel'])
+        && up.keys().hasOnly(['economy', 'damage', 'health', 'popoff', 'citadel'])
+        && isIntInRange(up.economy, 0, 5)
+        && isIntInRange(up.damage, 0, 5)
+        && isIntInRange(up.health, 0, 5)
+        && isIntInRange(up.popoff, 0, 5)
+        && isIntInRange(up.citadel, 0, 5);
+    }
+
+    function isValidPrefs(prefs) {
+      return prefs is map
+        && prefs.keys().hasAll(['sfx', 'music', 'nightSky', 'shake', 'muted'])
+        && prefs.keys().hasOnly(['sfx', 'music', 'nightSky', 'shake', 'muted'])
+        && prefs.sfx is bool
+        && prefs.music is bool
+        && (prefs.nightSky == null || prefs.nightSky is bool)
+        && prefs.shake is bool
+        && prefs.muted is bool;
+    }
+
+    function isValidStageStars(arr) {
+      return arr is list
+        && arr.size() == 5
+        && isIntInRange(arr[0], 0, 3)
+        && isIntInRange(arr[1], 0, 3)
+        && isIntInRange(arr[2], 0, 3)
+        && isIntInRange(arr[3], 0, 3)
+        && isIntInRange(arr[4], 0, 3);
+    }
+
+    function isValidPlayerSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'stars', 'unlockedStage', 'stageStars',
+          'claimedMilestones', 'bestEndlessWave', 'bestDailyScore', 'dailyDate',
+          'ghostWins', 'duelWins', 'upgrades', 'prefs', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'stars', 'unlockedStage', 'stageStars',
+          'claimedMilestones', 'bestEndlessWave', 'bestDailyScore', 'dailyDate',
+          'ghostWins', 'duelWins', 'upgrades', 'prefs', 'updatedAt'
+        ])
+        && isStringInRange(data.ownerId, 1, 128)
+        && isStringInRange(data.displayName, 1, 40)
+        && isIntInRange(data.stars, 0, 999999)
+        && isIntInRange(data.unlockedStage, 0, 4)
+        && isValidStageStars(data.stageStars)
+        && isBoundedStringList(data.claimedMilestones, 32, 1100)
+        && isIntInRange(data.bestEndlessWave, 0, 999)
+        && isIntInRange(data.bestDailyScore, 0, 999999)
+        && isStringInRange(data.dailyDate, 1, 16)
+        && isIntInRange(data.ghostWins, 0, 99999)
+        && isIntInRange(data.duelWins, 0, 99999)
+        && isValidUpgrades(data.upgrades)
+        && isValidPrefs(data.prefs)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isCanonicalOwnedGhostDocId(ghostId) {
+      return ghostId == request.auth.uid + '_ghost'
+        || ghostId == request.auth.uid + '_endless'
+        || (
+          ghostId.size() == request.auth.uid.size() + 17
+          && ghostId[0:request.auth.uid.size() + 7] == request.auth.uid + '_daily_'
+          && ghostId[request.auth.uid.size() + 7:ghostId.size()].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        );
+    }
+
+    function matchesGhostPayloadId(ghostId, data) {
+      return (data.mode != 'daily' && ghostId == request.auth.uid + '_' + data.mode)
+        || (data.mode == 'daily' && ghostId == request.auth.uid + '_daily_' + data.dailyKey);
+    }
+
+    function isValidGhostArmy(data) {
+      return data.keys().hasAll([
+          'ownerId', 'commanderName', 'isPublic', 'mode', 'stageIdx',
+          'powerRating', 'bestWave', 'score', 'dailyKey', 'durationSec',
+          'timeline', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'commanderName', 'isPublic', 'mode', 'stageIdx',
+          'powerRating', 'bestWave', 'score', 'dailyKey', 'durationSec',
+          'timeline', 'createdAt', 'updatedAt'
+        ])
+        && isStringInRange(data.ownerId, 1, 128)
+        && isStringInRange(data.commanderName, 1, 32)
+        && data.isPublic is bool
+        && data.mode in ['ghost', 'endless', 'daily']
+        && isIntInRange(data.stageIdx, 0, 4)
+        && isIntInRange(data.powerRating, 10, 5000)
+        && isIntInRange(data.bestWave, 0, 999)
+        && isIntInRange(data.score, 0, 999999)
+        && isStringInRange(data.dailyKey, 3, 16)
+        && (
+          (data.mode == 'daily' && data.dailyKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+          || (data.mode != 'daily' && data.dailyKey == 'all')
+        )
+        && isIntInRange(data.durationSec, 1, 7200)
+        && isBoundedStringList(data.timeline, 40, 1400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDuelRoom(data) {
+      return data.keys().hasAll([
+          'roomCode', 'hostId', 'hostName', 'guestId', 'guestName',
+          'status', 'seed', 'offerSdp', 'answerSdp',
+          'hostCandidates', 'guestCandidates', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomCode', 'hostId', 'hostName', 'guestId', 'guestName',
+          'status', 'seed', 'offerSdp', 'answerSdp',
+          'hostCandidates', 'guestCandidates', 'createdAt', 'updatedAt'
+        ])
+        && data.roomCode is string
+        && data.roomCode.matches('^[A-Z0-9]{6}$')
+        && isStringInRange(data.hostId, 1, 128)
+        && isStringInRange(data.hostName, 1, 32)
+        && isStringInRange(data.guestId, 0, 128)
+        && isStringInRange(data.guestName, 0, 32)
+        && data.status in ['waiting', 'answered', 'active', 'finished']
+        && isIntInRange(data.seed, 1, 9999999)
+        && isStringInRange(data.offerSdp, 1, 14000)
+        && isStringInRange(data.answerSdp, 0, 14000)
+        && isBoundedStringList(data.hostCandidates, 25, 25000)
+        && isBoundedStringList(data.guestCandidates, 25, 25000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidHostStatusTransition(oldStatus, newStatus) {
+      return newStatus == oldStatus
+        || (oldStatus == 'waiting' && newStatus == 'finished')
+        || (oldStatus == 'answered' && newStatus in ['active', 'finished'])
+        || (oldStatus == 'active' && newStatus == 'finished');
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Private Per-User Cloud Saves
+    // -------------------------------------------------------------------------
+    match /playerSaves/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidPlayerSave(request.resource.data)
+        && request.resource.data.ownerId == userId;
+      allow update: if isOwner(userId)
+        && isValidPlayerSave(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId']);
+      allow delete: if isOwner(userId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Async Ghost PvP Armies, Endless Leaderboards & Daily Siege Scores
+    // -------------------------------------------------------------------------
+    match /ghostArmies/{ghostId} {
+      allow get: if isAuthenticated() && (
+        (resource == null && isCanonicalOwnedGhostDocId(ghostId))
+        || (resource != null && (resource.data.isPublic == true || resource.data.ownerId == request.auth.uid))
+      );
+      allow list: if isAuthenticated()
+        && (resource.data.isPublic == true || resource.data.ownerId == request.auth.uid);
+      allow create: if isAuthenticated()
+        && isValidGhostArmy(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && matchesGhostPayloadId(ghostId, request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidGhostArmy(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'mode', 'dailyKey', 'createdAt']);
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Ephemeral WebRTC P2P Signaling Rooms for Live 1v1 Friend Duels
+    // -------------------------------------------------------------------------
+    match /duelRooms/{roomCode} {
+      allow get: if isAuthenticated() && (
+        resource == null
+        || resource.data.hostId == request.auth.uid
+        || resource.data.guestId == request.auth.uid
+        || (resource.data.status == 'waiting' && resource.data.guestId == '')
+      );
+      allow list: if false;
+      allow create: if isAuthenticated()
+        && roomCode.matches('^[A-Z0-9]{6}$')
+        && isValidDuelRoom(request.resource.data)
+        && request.resource.data.roomCode == roomCode
+        && request.resource.data.hostId == request.auth.uid
+        && request.resource.data.guestId == ''
+        && request.resource.data.guestName == ''
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.answerSdp == ''
+        && request.resource.data.hostCandidates.size() == 0
+        && request.resource.data.guestCandidates.size() == 0
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated()
+        && isValidDuelRoom(request.resource.data)
+        && areImmutableFieldsUnchanged(['roomCode', 'hostId', 'hostName', 'seed', 'offerSdp', 'createdAt'])
+        && (
+          // Host updates ICE candidates or performs monotonic status progression while room is open
+          (
+            resource.data.hostId == request.auth.uid
+            && resource.data.status != 'finished'
+            && isValidHostStatusTransition(resource.data.status, request.resource.data.status)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hostCandidates', 'status', 'updatedAt'])
+            && areImmutableFieldsUnchanged(['guestId', 'guestName', 'answerSdp', 'guestCandidates'])
+          )
+          // Challenger claims an open waiting seat once with SDP answer
+          || (
+            resource.data.hostId != request.auth.uid
+            && resource.data.status == 'waiting'
+            && resource.data.guestId == ''
+            && request.resource.data.guestId == request.auth.uid
+            && request.resource.data.guestName.size() >= 1
+            && request.resource.data.status == 'answered'
+            && request.resource.data.answerSdp.size() >= 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guestId', 'guestName', 'status', 'answerSdp', 'updatedAt'])
+          )
+          // Joined challenger publishes ICE candidates only while signaling is active
+          || (
+            resource.data.guestId == request.auth.uid
+            && resource.data.guestId != ''
+            && resource.data.status in ['answered', 'active']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guestCandidates', 'updatedAt'])
+            && areImmutableFieldsUnchanged(['guestId', 'guestName', 'status', 'answerSdp', 'hostCandidates'])
+          )
+        );
+      allow delete: if isAuthenticated()
+        && resource.data.hostId == request.auth.uid;
+    }
+
+    // Default deny for any undeclared paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

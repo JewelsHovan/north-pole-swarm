@@ -4,12 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Snowbrawl — Christmas Stickman Siege</title>
-  <meta name="description" content="Snowbrawl — 2.5D Christmas Stickman Siege strategy game with direct 1-unit hero control, hand-painted North Pole war map, Santa's Workshop Forge, and cross-device controls." />
+  <meta name="description" content="Snowbrawl — 2.5D Christmas Stickman Siege strategy game with direct 1-unit hero control, hand-painted North Pole war map, Santa's Workshop Forge, Async Ghost PvP, Daily Siege, and Live 1v1 Duels." />
+  <meta name="theme-color" content="#0b1526" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff3b30'/%3E%3Ccircle cx='32' cy='22' r='8' fill='%23fff'/%3E%3Cpath d='M32 30v15m0 0-9 11m9-11 9 11m-9-11-11 4m11-4 13-6' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script type="module" src="/public/cloud-client.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -1103,10 +1108,10 @@
       .vanguard-rail {
         width: 100%;
         min-width: 0;
-        padding: max(20px, calc(env(safe-area-inset-top, 12px) + 8px)) 20px max(22px, calc(env(safe-area-inset-bottom, 12px) + 10px)) 20px;
+        padding: max(58px, calc(env(safe-area-inset-top, 12px) + 46px)) 20px max(22px, calc(env(safe-area-inset-bottom, 12px) + 10px)) 20px;
       }
       .vanguard-brand {
-        padding-right: 48px;
+        padding-right: 0;
       }
       .vanguard-kicker {
         font-size: 10px;
@@ -1957,6 +1962,193 @@
     @media (prefers-reduced-motion: reduce) {
       .popoff-pill.ready, .popoff-pill.surging, .edge-alert, .popoff-liquid::after { animation: none !important; }
     }
+
+    /* ======================================================================= */
+    /* SNOWBRAWL v2.0 · POLAR ARENA, LEADERBOARD, CLOUD ACCOUNT & 1V1 DUELS    */
+    /* ======================================================================= */
+    .vanguard-pill-account {
+      cursor: pointer;
+      gap: 7px;
+      padding: 0 11px;
+      background: rgba(15, 30, 54, 0.72);
+      border: 1px solid rgba(154, 214, 255, 0.28);
+      color: #eef6ff;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .vanguard-pill-account:hover {
+      background: rgba(24, 46, 80, 0.85);
+      border-color: rgba(186, 230, 253, 0.5);
+    }
+    .vanguard-pill-account.signed-in {
+      border-color: rgba(52, 211, 153, 0.42);
+      background: rgba(12, 34, 44, 0.78);
+    }
+    .account-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .signed-in .account-dot {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+    }
+
+    .arena-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(7, 15, 29, 0.74);
+      border: 1px solid rgba(176, 218, 255, 0.16);
+      gap: 2px;
+    }
+    .arena-tab-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(122, 230, 255, 0.26), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .arena-tab-btn {
+      position: relative;
+      z-index: 1;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: rgba(214, 232, 250, 0.68);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.18s ease;
+      white-space: nowrap;
+    }
+    .arena-tab-btn.active {
+      color: #ffffff;
+    }
+
+    .arena-hero-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 15px 16px;
+      background:
+        radial-gradient(circle at 92% 18%, rgba(255, 214, 10, 0.18), transparent 46%),
+        linear-gradient(135deg, rgba(22, 46, 82, 0.92), rgba(11, 24, 46, 0.94));
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 26px rgba(3, 8, 18, 0.38);
+    }
+
+    .arena-row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: rgba(15, 28, 49, 0.72);
+      border: 1px solid rgba(182, 220, 252, 0.14);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .arena-row-card:hover {
+      border-color: rgba(125, 211, 252, 0.32);
+      background: rgba(20, 38, 66, 0.82);
+    }
+    .arena-row-card.is-self {
+      border-color: rgba(253, 230, 138, 0.42);
+      background: rgba(34, 48, 72, 0.84);
+    }
+
+    .arena-rank-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      flex-shrink: 0;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .arena-rank-badge.rank-1 {
+      background: linear-gradient(135deg, rgba(255, 214, 10, 0.34), rgba(245, 158, 11, 0.18));
+      color: #fde047;
+      border-color: rgba(253, 224, 71, 0.45);
+    }
+    .arena-rank-badge.rank-2 {
+      background: linear-gradient(135deg, rgba(226, 232, 240, 0.28), rgba(148, 163, 184, 0.14));
+      color: #f1f5f9;
+      border-color: rgba(226, 232, 240, 0.38);
+    }
+    .arena-rank-badge.rank-3 {
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.28), rgba(194, 65, 12, 0.16));
+      color: #fdba74;
+      border-color: rgba(251, 146, 60, 0.4);
+    }
+
+    .duel-code-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.26em;
+      color: #fde68a;
+      text-shadow: 0 0 18px rgba(255, 214, 10, 0.35);
+      padding-left: 0.26em;
+    }
+    .duel-code-input {
+      background: rgba(7, 14, 28, 0.85);
+      border: 1px solid rgba(154, 214, 255, 0.28);
+      border-radius: 14px;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .duel-code-input:focus {
+      border-color: #7ae6ff;
+      box-shadow: 0 0 0 3px rgba(122, 230, 255, 0.18);
+    }
+
+    .btn-google-signin {
+      background: linear-gradient(180deg, #ffffff 0%, #eef4ff 100%);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 20px rgba(3, 8, 18, 0.32);
+    }
+    .btn-google-signin:hover {
+      background: #ffffff;
+    }
+
+    .result-bonus-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 214, 10, 0.15);
+      border: 1px solid rgba(255, 214, 10, 0.34);
+      color: #fde68a;
+    }
   </style>
 </head>
 <body class="m-0 p-0 overflow-hidden antialiased">
@@ -2311,6 +2503,13 @@
           <span id="titleStars" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md tabular shrink-0" style="background:rgba(253,230,138,0.18); border:1px solid rgba(253,230,138,0.28); color:#fde68a;">40 ★</span>
         </button>
 
+        <button id="btnTitleArena" type="button" class="vanguard-row g-btn">
+          <span class="flex items-center gap-2 font-display font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase">
+            <span>Arena &amp; Duels</span>
+          </span>
+          <span id="titleArenaTag" class="text-xs font-bold px-2 py-0.5 rounded-md shrink-0" style="background:rgba(122,230,255,0.15); border:1px solid rgba(122,230,255,0.28); color:#7ae6ff;">PvP · Daily</span>
+        </button>
+
         <button id="btnStartEndless" type="button" class="vanguard-row g-btn">
           <span class="font-display font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase">Endless Polar Mode</span>
           <span id="titleEndlessStat" class="text-xs font-bold tabular shrink-0" style="color:#7dd3fc;">∞</span>
@@ -2334,6 +2533,10 @@
 
     <!-- Top-Right Quiet Utility Pills -->
     <div class="vanguard-top-pills pointer-events-auto">
+      <button id="btnTitleAccount" type="button" class="vanguard-pill vanguard-pill-account g-btn" title="Cloud Save &amp; Commander Account">
+        <span class="account-dot" aria-hidden="true"></span>
+        <span id="titleAccountText" class="truncate max-w-[130px] text-xs font-semibold">Sign in</span>
+      </button>
       <div class="vanguard-pill vanguard-pill-gold" title="Workshop Stars">
         <span style="color:#fde68a;">★</span>
         <span id="titleTopStars" class="tabular">40</span>
@@ -2377,6 +2580,158 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- POLAR ARENA, DAILY SIEGE, LEADERBOARD & 1V1 DUEL SHEET                  -->
+  <!-- ======================================================================= -->
+  <div id="arenaModal" class="ios-sheet-backdrop fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="arenaSheet" class="ios-sheet liquid-sheet war-map-wide w-full sm:max-w-[680px] max-h-[92dvh] rounded-t-[28px] sm:rounded-[28px] flex flex-col overflow-hidden">
+      <div class="sheet-drag-handle pt-2.5 pb-1 flex justify-center sm:hidden cursor-grab">
+        <div class="w-10 h-1 rounded-full bg-white/30"></div>
+      </div>
+      <div class="sheet-drag-handle px-4 sm:px-5 pt-2.5 pb-3 ios-hairline-b flex flex-col gap-3 shrink-0" style="background: rgba(8, 16, 30, 0.72);">
+        <div class="flex items-center justify-between gap-2.5">
+          <div class="min-w-0 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: radial-gradient(circle at 35% 25%, rgba(122, 230, 255, 0.28), rgba(16, 30, 54, 0.92)); border: 1px solid rgba(122, 230, 255, 0.36);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#7ae6ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-white leading-tight truncate">Polar Arena &amp; Duels</h2>
+              <p id="arenaAccountSub" class="text-[11px] muted-copy truncate">Sign in with Google for Cloud Saves, Ghost PvP &amp; Live 1v1</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnArenaAuthAction" type="button" class="btn-glass-neutral g-btn h-8 px-3 rounded-full text-xs font-bold">Sign in</button>
+            <button id="closeArena" type="button" class="btn-glass-neutral g-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center" aria-label="Close Arena">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="arena-tabs" role="tablist">
+          <div id="arenaTabThumb" class="arena-tab-thumb" style="transform: translateX(0%);"></div>
+          <button id="tabArenaGhost" type="button" class="arena-tab-btn active" role="tab" aria-selected="true">Ghost &amp; Daily</button>
+          <button id="tabArenaBoard" type="button" class="arena-tab-btn" role="tab" aria-selected="false">Leaderboard</button>
+          <button id="tabArenaDuel" type="button" class="arena-tab-btn" role="tab" aria-selected="false">1v1 Live Duel</button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto no-scrollbar flex-1 p-3.5 sm:p-4 space-y-3.5">
+        <!-- Embedded/Popup Fallback Notice (shown only when popup blocked or inside iframe) -->
+        <div id="arenaBrowserAuthBanner" class="hidden rounded-2xl p-3 flex items-center justify-between gap-3" style="background: rgba(255, 214, 10, 0.12); border: 1px solid rgba(255, 214, 10, 0.34);">
+          <div class="text-xs text-amber-100 leading-snug">
+            Pop-up sign-in was blocked in this view. Open Snowbrawl in a full browser tab to sign in with Google.
+          </div>
+          <a id="arenaOpenBrowserLink" href="#" target="_blank" rel="noopener noreferrer" class="g-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold text-slate-950 bg-amber-300 no-underline">
+            Open in Browser
+          </a>
+        </div>
+
+        <!-- TAB 1: DAILY SIEGE + ASYNC GHOST ARMIES -->
+        <div id="panelArenaGhost" class="space-y-3.5">
+          <!-- Today's Daily Siege Hero Card -->
+          <div class="arena-hero-card space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] px-2 py-0.5 rounded-full" style="background: rgba(255, 214, 10, 0.2); color: #fde68a; border: 1px solid rgba(255, 214, 10, 0.34);">Daily Siege</span>
+                  <span id="dailyDateLabel" class="text-[11px] font-semibold text-sky-200/80 tabular">Today</span>
+                </div>
+                <h3 id="dailyTitle" class="font-display text-base sm:text-lg font-extrabold text-white mt-1 leading-tight">Aurora Vanguard Challenge</h3>
+                <p id="dailyMutatorDesc" class="text-xs text-sky-100/80 mt-0.5 leading-snug">Special polar conditions · Beat today's siege for +60 ★ bonus</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-extrabold" style="color: #ffd60a;">+60 ★</div>
+                <div id="dailyBestLabel" class="text-[11px] muted-copy tabular mt-0.5">Best: —</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span id="dailyLandmarkBadge" class="text-xs font-semibold text-white/80 truncate">Stage 2 · Candy Cane Canyon</span>
+              <button id="btnPlayDailySiege" type="button" class="g-btn h-10 px-4 rounded-xl text-xs sm:text-sm font-bold text-white shrink-0" style="background: linear-gradient(180deg, #ff564b 0%, #d92d20 100%); border: 1px solid rgba(255, 190, 180, 0.36); box-shadow: 0 8px 18px rgba(217, 45, 32, 0.34);">
+                Play Daily ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- Ghost Armies Section -->
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-sm font-extrabold text-white">Async Ghost Armies</h3>
+              <p class="text-[11px] muted-copy">Battle real commanders' recorded troop timelines (+30 ★ on win)</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnPublishLastGhost" type="button" class="hidden btn-primary-frost g-btn h-8 px-3 rounded-xl text-[11px] font-bold">Publish Build</button>
+              <button id="btnRefreshGhosts" type="button" class="btn-glass-neutral g-btn h-8 px-2.5 rounded-xl text-[11px] font-semibold">Refresh</button>
+            </div>
+          </div>
+
+          <div id="ghostListContainer" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 2: GLOBAL LEADERBOARD -->
+        <div id="panelArenaBoard" class="hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-xl gap-1" style="background: rgba(7, 15, 29, 0.72); border: 1px solid rgba(176, 218, 255, 0.14);">
+              <button id="btnBoardEndless" type="button" class="g-btn px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background: rgba(122, 230, 255, 0.22);">Endless Frontier</button>
+              <button id="btnBoardDaily" type="button" class="g-btn px-3 py-1.5 rounded-lg text-xs font-bold text-white/65">Daily Siege</button>
+            </div>
+            <button id="btnRefreshBoard" type="button" class="btn-glass-neutral g-btn h-8 px-3 rounded-xl text-xs font-semibold">Refresh</button>
+          </div>
+          <div id="leaderboardListContainer" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 3: LIVE 1V1 FRIEND DUELS (DIRECT P2P) -->
+        <div id="panelArenaDuel" class="hidden space-y-3.5">
+          <div id="duelAuthGate" class="hidden glass-tile rounded-2xl p-5 text-center space-y-3">
+            <div class="font-display text-base font-extrabold text-white">Live 1v1 Friend Duels</div>
+            <p class="text-xs muted-copy max-w-[360px] mx-auto leading-relaxed">
+              Sign in with Google to host or join live head-to-head Stickman Siege duels with a 6-character invite code. Every elf, blizzard, and Pop-Off fires in real time!
+            </p>
+            <button id="btnDuelSignIn" type="button" class="btn-google-signin g-btn h-11 px-5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>
+              <span>Sign in with Google</span>
+            </button>
+          </div>
+
+          <div id="duelControlsWrap" class="space-y-3">
+            <!-- Host a Room -->
+            <div class="glass-tile rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-sm font-extrabold text-white">Host a 1v1 Duel Room</h3>
+                  <p class="text-[11px] muted-copy">Balanced 2,200 HP citadels · Direct peer-to-peer battle (+45 ★ win)</p>
+                </div>
+                <button id="btnCreateDuelRoom" type="button" class="btn-primary-frost g-btn h-9 px-4 rounded-xl text-xs font-bold shrink-0">Create Room</button>
+              </div>
+              <div id="duelHostBox" class="hidden rounded-2xl p-3.5 text-center space-y-2.5" style="background: rgba(6, 13, 25, 0.72); border: 1px solid rgba(253, 230, 138, 0.28);">
+                <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-200/75">Share Room Code</div>
+                <div id="duelRoomCodeText" class="duel-code-display">------</div>
+                <div id="duelStatusText" class="text-xs font-semibold text-emerald-300">Waiting for friend...</div>
+                <div class="flex items-center justify-center gap-2 pt-1">
+                  <button id="btnCopyDuelLink" type="button" class="btn-glass-neutral g-btn h-9 px-3.5 rounded-xl text-xs font-bold">Copy Invite Link</button>
+                  <button id="btnCancelDuelRoom" type="button" class="btn-glass-neutral g-btn h-9 px-3.5 rounded-xl text-xs font-semibold text-red-300">Cancel</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Join a Room -->
+            <div class="glass-tile rounded-2xl p-4 space-y-3">
+              <div>
+                <h3 class="font-display text-sm font-extrabold text-white">Join a Friend's Duel</h3>
+                <p class="text-[11px] muted-copy">Enter their 6-character code or open their invite link</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="inputDuelCode" type="text" maxlength="6" placeholder="6-CHAR" autocomplete="off" spellcheck="false" class="duel-code-input flex-1 h-11 px-3" aria-label="Duel room code" />
+                <button id="btnJoinDuelRoom" type="button" class="g-btn h-11 px-5 rounded-xl text-xs sm:text-sm font-bold text-white shrink-0" style="background: linear-gradient(180deg, #34d368 0%, #20a648 100%); border: 1px solid rgba(160, 255, 190, 0.34);">
+                  Join Duel ▶
+                </button>
+              </div>
+              <div id="duelJoinStatus" class="hidden text-xs font-semibold text-sky-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- CAMPAIGN WAR MAP & SETTINGS SHEET (SWIPE-TO-DISMISS ENABLED)            -->
   <!-- ======================================================================= -->
   <div id="menuModal" class="ios-sheet-backdrop fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -2416,6 +2771,17 @@
         </div>
 
         <div id="panelSettings" class="hidden p-3.5 sm:p-4 space-y-3">
+          <div class="glass-tile rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div id="settingsAccountName" class="text-sm font-semibold text-white truncate">Cloud Save · Not Signed In</div>
+              <div id="settingsAccountSub" class="text-xs muted-copy truncate">Sign in with Google to sync stars across phone &amp; desktop</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnSettingsArena" type="button" class="btn-glass-neutral g-btn h-8 px-3 rounded-xl text-xs font-semibold">Arena</button>
+              <button id="btnSettingsAuth" type="button" class="btn-primary-frost g-btn h-8 px-3 rounded-xl text-xs font-bold">Sign in</button>
+            </div>
+          </div>
+
           <div class="glass-tile rounded-2xl overflow-hidden ios-divide">
             <div class="px-4 py-3 flex items-center justify-between gap-3">
               <div>
@@ -2493,13 +2859,14 @@
   <!-- VICTORY / DEFEAT RESULT SHEET                                           -->
   <!-- ======================================================================= -->
   <div id="resultModal" class="ios-sheet-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="ios-sheet liquid-sheet result-card w-full max-w-[400px] max-h-[90dvh] overflow-y-auto no-scrollbar rounded-[28px] p-5 sm:p-6 text-center flex flex-col items-center gap-3.5 sm:gap-4">
+    <div class="ios-sheet liquid-sheet result-card w-full max-w-[420px] max-h-[92dvh] overflow-y-auto no-scrollbar rounded-[28px] p-5 sm:p-6 text-center flex flex-col items-center gap-3 sm:gap-3.5">
       <div id="resultIcon" class="result-icon w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] flex items-center justify-center shrink-0" style="background: rgba(48, 209, 88, 0.18); color: #30d158;"></div>
       <div class="space-y-1">
         <h2 id="resultTitle" class="font-display text-2xl font-extrabold text-white">North Pole Saved!</h2>
         <p id="resultSub" class="text-xs sm:text-sm muted-copy">Krampus's Ice Fortress shattered into snowflakes.</p>
       </div>
       <div id="resultStarsRow" class="flex items-center justify-center gap-2 text-2xl"></div>
+      <div id="resultBonusRow" class="hidden flex flex-wrap items-center justify-center gap-1.5"></div>
       <div class="w-full grid grid-cols-3 gap-2">
         <div class="glass-tile rounded-2xl p-2.5">
           <div id="statSpawned" class="text-base font-bold tabular text-white">0</div>
@@ -2514,15 +2881,29 @@
           <div class="text-xs muted-copy">Stars Won</div>
         </div>
       </div>
-      <div class="w-full flex flex-col gap-2 pt-1">
+      <div id="resultReportMeta" class="w-full glass-tile rounded-xl px-3 py-2 flex items-center justify-between text-[11px] text-white/80">
+        <span>Duration <strong id="statDuration" class="text-white tabular">0:00</strong></span>
+        <span>MVP <strong id="statMvp" class="text-sky-200">Elf</strong></span>
+        <span>Score <strong id="statScore" class="text-amber-300 tabular">0</strong></span>
+      </div>
+      <div class="w-full flex flex-col gap-2 pt-0.5">
         <button id="btnResultPrimary" type="button" class="g-btn w-full h-12 rounded-2xl text-sm font-bold text-white" style="background: linear-gradient(180deg, #34d368 0%, #20a648 100%); border: 1px solid rgba(160, 255, 190, 0.34); box-shadow: 0 10px 24px rgba(32, 166, 72, 0.34), inset 0 1px 0 rgba(230, 255, 238, 0.42);">
           Next Winter Siege
         </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btnResultWorkshop" type="button" class="btn-glass-neutral g-btn h-11 rounded-2xl text-xs sm:text-sm font-semibold">
+        <button id="btnResultCloudAction" type="button" class="btn-primary-frost g-btn w-full h-10 rounded-2xl text-xs font-bold flex items-center justify-center gap-2">
+          <span id="resultCloudActionLabel">Sign in with Google to Save Progress</span>
+        </button>
+        <a id="resultOpenBrowserLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold text-amber-300 underline py-0.5">
+          Open in Browser to Sign In
+        </a>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnResultWorkshop" type="button" class="btn-glass-neutral g-btn h-10 rounded-2xl text-xs font-semibold">
             Upgrades
           </button>
-          <button id="btnResultReplay" type="button" class="btn-glass-neutral g-btn h-11 rounded-2xl text-xs sm:text-sm font-semibold">
+          <button id="btnResultArena" type="button" class="btn-glass-neutral g-btn h-10 rounded-2xl text-xs font-semibold">
+            Arena
+          </button>
+          <button id="btnResultReplay" type="button" class="btn-glass-neutral g-btn h-10 rounded-2xl text-xs font-semibold">
             Replay
           </button>
         </div>
@@ -2535,65 +2916,63 @@
     'use strict';
 
     // =========================================================================
-    // 1. PERSISTENT META & STAGE DEFINITIONS
+    // 1. PERSISTENT META, v2.0 SIMULATOR-TUNED STAGES & CLOUD SAVE STATE
     // =========================================================================
-    const SAVE_KEY = 'north_pole_swarm_v3';
-
     const STAGES = [
       {
         id: 0, name: 'Frost Outskirts', subtitle: 'Control the rich vein, outsmart Frost Scouts',
-        enemyHp: 1200, enemyStartGold: 130, enemyIncome: 10, waveInterval: 19.0,
+        enemyHp: 1550, enemyStartGold: 130, enemyIncome: 10, waveInterval: 18.5,
         waves: [
           [{ type: 'goblin', n: 4 }],
           [{ type: 'goblin', n: 5 }, { type: 'ice_archer', n: 2 }],
           [{ type: 'goblin', n: 6 }, { type: 'krampus_guard', n: 1 }, { type: 'ice_archer', n: 2 }],
           [{ type: 'goblin', n: 7 }, { type: 'krampus_guard', n: 2 }, { type: 'ice_archer', n: 3 }]
         ],
-        rewardStars: 45
+        rewardStars: 50
       },
       {
         id: 1, name: 'Candy Cane Canyon', subtitle: 'Frost Archers & Glacier Brutes hold the ridge',
-        enemyHp: 1700, enemyStartGold: 170, enemyIncome: 14, waveInterval: 18.0,
+        enemyHp: 2200, enemyStartGold: 170, enemyIncome: 14, waveInterval: 17.5,
         waves: [
           [{ type: 'goblin', n: 5 }, { type: 'ice_archer', n: 2 }],
           [{ type: 'krampus_guard', n: 2 }, { type: 'goblin', n: 6 }, { type: 'ice_archer', n: 3 }],
           [{ type: 'coal_bomber', n: 2 }, { type: 'goblin', n: 7 }, { type: 'krampus_guard', n: 2 }],
           [{ type: 'krampus_guard', n: 3 }, { type: 'ice_archer', n: 4 }, { type: 'goblin', n: 8 }, { type: 'coal_bomber', n: 2 }]
         ],
-        rewardStars: 65
+        rewardStars: 70
       },
       {
         id: 2, name: 'Aurora Bridge', subtitle: 'Explosive Frost Sappers & heavy raids',
-        enemyHp: 2300, enemyStartGold: 220, enemyIncome: 18, waveInterval: 17.5,
+        enemyHp: 2950, enemyStartGold: 220, enemyIncome: 18, waveInterval: 16.5,
         waves: [
           [{ type: 'goblin', n: 7 }, { type: 'ice_archer', n: 3 }, { type: 'krampus_guard', n: 2 }],
           [{ type: 'coal_bomber', n: 3 }, { type: 'goblin', n: 8 }, { type: 'ice_archer', n: 4 }],
           [{ type: 'krampus_boss', n: 1 }, { type: 'goblin', n: 6 }, { type: 'krampus_guard', n: 2 }],
           [{ type: 'krampus_guard', n: 4 }, { type: 'coal_bomber', n: 3 }, { type: 'ice_archer', n: 5 }, { type: 'goblin', n: 9 }]
         ],
-        rewardStars: 90
+        rewardStars: 95
       },
       {
         id: 3, name: 'Krampus Citadel', subtitle: 'Double Warlords guard the obsidian gates',
-        enemyHp: 3100, enemyStartGold: 280, enemyIncome: 22, waveInterval: 16.5,
+        enemyHp: 3900, enemyStartGold: 280, enemyIncome: 22, waveInterval: 15.5,
         waves: [
           [{ type: 'krampus_guard', n: 3 }, { type: 'goblin', n: 8 }, { type: 'ice_archer', n: 4 }],
           [{ type: 'krampus_boss', n: 1 }, { type: 'coal_bomber', n: 3 }, { type: 'goblin', n: 9 }],
           [{ type: 'krampus_guard', n: 5 }, { type: 'ice_archer', n: 6 }, { type: 'coal_bomber', n: 3 }],
           [{ type: 'krampus_boss', n: 2 }, { type: 'goblin', n: 11 }, { type: 'ice_archer', n: 5 }]
         ],
-        rewardStars: 120
+        rewardStars: 130
       },
       {
         id: 4, name: 'Silent Night? Never!', subtitle: 'Ultimate 100+ Stickman Polar Showdown',
-        enemyHp: 4200, enemyStartGold: 360, enemyIncome: 28, waveInterval: 15.5,
+        enemyHp: 5200, enemyStartGold: 360, enemyIncome: 28, waveInterval: 14.5,
         waves: [
           [{ type: 'goblin', n: 11 }, { type: 'krampus_guard', n: 4 }, { type: 'ice_archer', n: 5 }],
           [{ type: 'krampus_boss', n: 1 }, { type: 'coal_bomber', n: 4 }, { type: 'goblin', n: 11 }, { type: 'ice_archer', n: 5 }],
           [{ type: 'krampus_boss', n: 2 }, { type: 'krampus_guard', n: 5 }, { type: 'coal_bomber', n: 4 }],
           [{ type: 'krampus_boss', n: 3 }, { type: 'goblin', n: 14 }, { type: 'ice_archer', n: 7 }, { type: 'krampus_guard', n: 4 }]
         ],
-        rewardStars: 180
+        rewardStars: 190
       }
     ];
 
@@ -2601,7 +2980,7 @@
       {
         key: 'economy', name: 'Peppermint Economy', short: 'Economy', station: 'Crystal Press',
         desc: 'Boosts crystal mining speed, miner carry capacity, and opening reserves',
-        color: '#30d158', baseCost: 30, scale: 1.55, max: 5, px: 13, py: 70,
+        color: '#30d158', baseCost: 30, scale: 1.45, max: 5, px: 13, py: 70,
         svg: `<svg class="ws-relic w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <ellipse cx="18" cy="30" rx="10" ry="2.6" fill="rgba(4,12,24,0.42)"/>
           <polygon points="18,4 25,13 22,28 14,28 11,13" fill="#22c55e" stroke="#86f5a7" stroke-width="1.2" stroke-linejoin="round"/>
@@ -2620,7 +2999,7 @@
       {
         key: 'damage', name: 'Sharpened Tinsel', short: 'Blades', station: 'Blade Anvil',
         desc: 'Hones every elf weapon, blizzard storm, snow volley, and sleigh payload',
-        color: '#ff453a', baseCost: 35, scale: 1.6, max: 5, px: 31.5, py: 42,
+        color: '#ff453a', baseCost: 35, scale: 1.48, max: 5, px: 31.5, py: 42,
         svg: `<svg class="ws-relic w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <ellipse cx="18" cy="30.5" rx="9" ry="2.2" fill="rgba(4,12,24,0.42)"/>
           <path d="M28.5 6.5L26.5 13.5L15 25L11 21L22.5 9.5L28.5 6.5Z" fill="#f8fafc" stroke="#fecdd3" stroke-width="1.1" stroke-linejoin="round"/>
@@ -2640,7 +3019,7 @@
       {
         key: 'health', name: 'Gingerbread Armor', short: 'Armor', station: 'Shield Foundry',
         desc: 'Tempers frosted armor plating for every elf, Nutcracker Guard, and Yeti',
-        color: '#ff9f0a', baseCost: 35, scale: 1.6, max: 5, px: 50, py: 74,
+        color: '#ff9f0a', baseCost: 35, scale: 1.48, max: 5, px: 50, py: 74,
         svg: `<svg class="ws-relic w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <ellipse cx="18" cy="31" rx="8.5" ry="2.2" fill="rgba(4,12,24,0.42)"/>
           <path d="M18 4.5L29 8.8V16.8C29 23.6 24.4 28.5 18 31C11.6 28.5 7 23.6 7 16.8V8.8L18 4.5Z" fill="#c2651a" stroke="#f8fafc" stroke-width="1.8" stroke-linejoin="round"/>
@@ -2658,7 +3037,7 @@
       {
         key: 'popoff', name: 'Pop-Off Overdrive', short: 'Pop-Off', station: 'Sleigh Hangar',
         desc: 'Charges Pop-Off faster, extends frenzy duration, and drops larger elf squads',
-        color: '#ffd60a', baseCost: 40, scale: 1.65, max: 5, px: 68.5, py: 42,
+        color: '#ffd60a', baseCost: 40, scale: 1.50, max: 5, px: 68.5, py: 42,
         svg: `<svg class="ws-relic w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <path d="M8.5 14C9.5 7.5 13.5 5 18 5C22.5 5 26.5 7.5 27.5 14Z" fill="#ef4444" stroke="#fecaca" stroke-width="1.1"/>
           <path d="M13.5 14C14 8.2 15.8 5.2 18 5.2C20.2 5.2 22 8.2 22.5 14Z" fill="#f8fafc"/>
@@ -2678,7 +3057,7 @@
       {
         key: 'citadel', name: 'Workshop Hearth', short: 'Citadel', station: 'Hearth Spire',
         desc: 'Fortifies Santa\'s Citadel, powers up roof turrets, and speeds up spells',
-        color: '#5ac8fa', baseCost: 30, scale: 1.55, max: 5, px: 87, py: 70,
+        color: '#5ac8fa', baseCost: 30, scale: 1.45, max: 5, px: 87, py: 70,
         svg: `<svg class="ws-relic w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <ellipse cx="18" cy="31" rx="11" ry="2.2" fill="rgba(4,12,24,0.44)"/>
           <rect x="8.5" y="15.5" width="19" height="14.5" rx="2" fill="#b91c1c" stroke="#fca5a5" stroke-width="0.9"/>
@@ -2706,30 +3085,119 @@
       'Royal Guard: New Elves +18% Max HP'
     ];
 
+    const ALLY_TO_ENEMY_MAP = {
+      miner: 'eminers',
+      swarm: 'goblin',
+      archer: 'ice_archer',
+      shield: 'krampus_guard',
+      bomber: 'coal_bomber',
+      titan: 'krampus_boss'
+    };
+
+    const DAILY_MUTATORS = [
+      { id: 'peppermint_rush', title: 'Peppermint Rush', desc: '+28% Crystal Income · Enemy waves march 12% faster', incomeMult: 1.28, cdMult: 1.0, popMult: 1.0, enemyHpMult: 1.08, waveMult: 0.88 },
+      { id: 'blizzard_equinox', title: 'Blizzard Equinox', desc: '-28% Blizzard & Sleigh Cooldowns · Fortified Krampus Keep', incomeMult: 1.05, cdMult: 0.72, popMult: 1.1, enemyHpMult: 1.2, waveMult: 0.94 },
+      { id: 'aurora_overdrive', title: 'Aurora Overdrive', desc: '+35% Pop-Off Charge · Heavy Warlord Counter-Attacks', incomeMult: 1.1, cdMult: 0.9, popMult: 1.35, enemyHpMult: 1.15, waveMult: 0.90 },
+      { id: 'glacier_siege', title: 'Glacier Bastion', desc: '+40 Starting Crystals · High-Armor Krampus Citadel', incomeMult: 1.15, cdMult: 0.92, popMult: 1.05, enemyHpMult: 1.25, waveMult: 0.95, bonusStartCrystals: 40 },
+      { id: 'frost_blitz', title: 'North Star Blitz', desc: '+20% Crystal Income & +25% Pop-Off · Rapid Escalation', incomeMult: 1.20, cdMult: 0.85, popMult: 1.25, enemyHpMult: 1.12, waveMult: 0.85 }
+    ];
+
+    function getTodayDateKey() {
+      return window.SnowbrawlCloud ? window.SnowbrawlCloud.getTodayKey() : new Date().toISOString().slice(0, 10);
+    }
+
+    function getDailySiegeConfig() {
+      const key = getTodayDateKey();
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) hash = ((hash * 31) + key.charCodeAt(i)) >>> 0;
+      const mutator = DAILY_MUTATORS[hash % DAILY_MUTATORS.length];
+      const stageIdx = (hash % 4) + 1; // Stages 2..5
+      return { dateKey: key, stageIdx, stage: STAGES[stageIdx], mutator };
+    }
+
     const defaultSave = () => ({
       stars: 40,
       unlockedStage: 0,
       stageStars: [0, 0, 0, 0, 0],
+      claimedMilestones: [],
       bestEndlessWave: 0,
+      bestDailyScore: 0,
+      dailyDate: getTodayDateKey(),
+      ghostWins: 0,
+      duelWins: 0,
       upgrades: { economy: 0, damage: 0, health: 0, popoff: 0, citadel: 0 },
       prefs: { sfx: true, music: false, nightSky: null, shake: true, muted: false, seenTips: false }
     });
 
+    // Active session stays in memory while signed out; persists to Cloud Save once signed in with Google.
     let save = defaultSave();
-    try {
-      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('north_pole_swarm_v2') || localStorage.getItem('north_pole_swarm_v1');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        save = {
-          ...defaultSave(),
-          ...parsed,
-          upgrades: { ...defaultSave().upgrades, ...(parsed.upgrades || {}) },
-          prefs: { ...defaultSave().prefs, ...(parsed.prefs || {}) }
-        };
-      }
-    } catch (_) {}
+    let currentCloudUser = null;
+    let lastCompletedRun = null;
+    let cloudSaveTimer = null;
 
-    function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} }
+    function computePowerRating() {
+      const upSum = UPGRADE_DEFS.reduce((acc, d) => acc + (save.upgrades[d.key] || 0), 0);
+      const starSum = (save.stageStars || []).reduce((acc, s) => acc + (Number(s) || 0), 0);
+      return Math.min(5000, 120 + upSum * 42 + starSum * 18 + (save.bestEndlessWave || 0) * 12);
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.round(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function persistSave() {
+      if (!currentCloudUser || !window.SnowbrawlCloud) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => {
+        if (currentCloudUser && window.SnowbrawlCloud) {
+          window.SnowbrawlCloud.saveCloudSave(save, false).catch((err) => {
+            console.warn('Cloud save sync skipped:', err && err.message ? err.message : err);
+          });
+        }
+      }, 300);
+    }
+
+    function mergeCloudSave(remote) {
+      const base = defaultSave();
+      if (!remote || typeof remote !== 'object') return;
+      const mergedUpgrades = { ...base.upgrades };
+      for (const k of Object.keys(mergedUpgrades)) {
+        mergedUpgrades[k] = Math.max(Number(save.upgrades[k]) || 0, Number(remote.upgrades && remote.upgrades[k]) || 0);
+      }
+      const rStars = Array.isArray(remote.stageStars) ? remote.stageStars : [0, 0, 0, 0, 0];
+      const mergedStageStars = [0, 1, 2, 3, 4].map((i) => Math.max(Number(save.stageStars[i]) || 0, Number(rStars[i]) || 0));
+      const mileSet = new Set([
+        ...(Array.isArray(save.claimedMilestones) ? save.claimedMilestones : []),
+        ...(Array.isArray(remote.claimedMilestones) ? remote.claimedMilestones : [])
+      ]);
+      const today = getTodayDateKey();
+      const localDaily = save.dailyDate === today ? (Number(save.bestDailyScore) || 0) : 0;
+      const remoteDaily = remote.dailyDate === today ? (Number(remote.bestDailyScore) || 0) : 0;
+
+      // Preserve whichever progression has higher stars/upgrades cleanly
+      const remoteStars = Number(remote.stars) || 0;
+      const localHasProgress = save.unlockedStage > 0 || save.stars !== 40 || Object.values(save.upgrades).some((v) => v > 0);
+      const finalStars = localHasProgress ? Math.max(save.stars, remoteStars) : remoteStars;
+
+      save = {
+        ...base,
+        stars: finalStars,
+        unlockedStage: Math.max(Number(save.unlockedStage) || 0, Number(remote.unlockedStage) || 0),
+        stageStars: mergedStageStars,
+        claimedMilestones: Array.from(mileSet).slice(0, 32),
+        bestEndlessWave: Math.max(Number(save.bestEndlessWave) || 0, Number(remote.bestEndlessWave) || 0),
+        bestDailyScore: Math.max(localDaily, remoteDaily),
+        dailyDate: today,
+        ghostWins: Math.max(Number(save.ghostWins) || 0, Number(remote.ghostWins) || 0),
+        duelWins: Math.max(Number(save.duelWins) || 0, Number(remote.duelWins) || 0),
+        upgrades: mergedUpgrades,
+        prefs: { ...base.prefs, ...(remote.prefs || {}), ...save.prefs }
+      };
+    }
+
     function upgradeCost(def, lvl) { return Math.round(def.baseCost * Math.pow(def.scale, lvl)); }
 
     function haptic(pattern) {
@@ -3245,7 +3713,17 @@
       spawnedCount: 0,
       defeatedCount: 0,
       islandToastTimer: 0,
-      lastDisplayedCrystals: 200
+      lastDisplayedCrystals: 200,
+
+      // v2.0 Multiplayer, Ghost Recording, Daily Siege & Live 1v1 P2P Duel State
+      recordedTimeline: [],
+      spawnCountsById: {},
+      ghostOpponent: null,
+      ghostCursor: 0,
+      dailyMutator: null,
+      duelOpponent: '',
+      duelRoomCode: null,
+      duelRole: null
     };
 
     function isNightSky() {
@@ -3375,6 +3853,9 @@
       titleTopStars: document.getElementById('titleTopStars'),
       titleEndlessStat: document.getElementById('titleEndlessStat'),
       titleUpgradeDot: document.getElementById('titleUpgradeDot'),
+      btnTitleAccount: document.getElementById('btnTitleAccount'),
+      titleAccountText: document.getElementById('titleAccountText'),
+      btnTitleArena: document.getElementById('btnTitleArena'),
       btnTitleAudio: document.getElementById('btnTitleAudio'),
       iconTitleAudioOn: document.getElementById('iconTitleAudioOn'),
       iconTitleAudioOff: document.getElementById('iconTitleAudioOff'),
@@ -3383,6 +3864,48 @@
       workshopSheet: document.getElementById('workshopSheet'),
       workshopStars: document.getElementById('workshopStars'),
       upgradeList: document.getElementById('upgradeList'),
+      arenaModal: document.getElementById('arenaModal'),
+      arenaSheet: document.getElementById('arenaSheet'),
+      arenaAccountSub: document.getElementById('arenaAccountSub'),
+      btnArenaAuthAction: document.getElementById('btnArenaAuthAction'),
+      arenaTabThumb: document.getElementById('arenaTabThumb'),
+      tabArenaGhost: document.getElementById('tabArenaGhost'),
+      tabArenaBoard: document.getElementById('tabArenaBoard'),
+      tabArenaDuel: document.getElementById('tabArenaDuel'),
+      panelArenaGhost: document.getElementById('panelArenaGhost'),
+      panelArenaBoard: document.getElementById('panelArenaBoard'),
+      panelArenaDuel: document.getElementById('panelArenaDuel'),
+      arenaBrowserAuthBanner: document.getElementById('arenaBrowserAuthBanner'),
+      arenaOpenBrowserLink: document.getElementById('arenaOpenBrowserLink'),
+      dailyDateLabel: document.getElementById('dailyDateLabel'),
+      dailyTitle: document.getElementById('dailyTitle'),
+      dailyMutatorDesc: document.getElementById('dailyMutatorDesc'),
+      dailyBestLabel: document.getElementById('dailyBestLabel'),
+      dailyLandmarkBadge: document.getElementById('dailyLandmarkBadge'),
+      btnPlayDailySiege: document.getElementById('btnPlayDailySiege'),
+      btnPublishLastGhost: document.getElementById('btnPublishLastGhost'),
+      btnRefreshGhosts: document.getElementById('btnRefreshGhosts'),
+      ghostListContainer: document.getElementById('ghostListContainer'),
+      btnBoardEndless: document.getElementById('btnBoardEndless'),
+      btnBoardDaily: document.getElementById('btnBoardDaily'),
+      btnRefreshBoard: document.getElementById('btnRefreshBoard'),
+      leaderboardListContainer: document.getElementById('leaderboardListContainer'),
+      duelAuthGate: document.getElementById('duelAuthGate'),
+      duelControlsWrap: document.getElementById('duelControlsWrap'),
+      btnDuelSignIn: document.getElementById('btnDuelSignIn'),
+      btnCreateDuelRoom: document.getElementById('btnCreateDuelRoom'),
+      duelHostBox: document.getElementById('duelHostBox'),
+      duelRoomCodeText: document.getElementById('duelRoomCodeText'),
+      duelStatusText: document.getElementById('duelStatusText'),
+      btnCopyDuelLink: document.getElementById('btnCopyDuelLink'),
+      btnCancelDuelRoom: document.getElementById('btnCancelDuelRoom'),
+      inputDuelCode: document.getElementById('inputDuelCode'),
+      btnJoinDuelRoom: document.getElementById('btnJoinDuelRoom'),
+      duelJoinStatus: document.getElementById('duelJoinStatus'),
+      settingsAccountName: document.getElementById('settingsAccountName'),
+      settingsAccountSub: document.getElementById('settingsAccountSub'),
+      btnSettingsArena: document.getElementById('btnSettingsArena'),
+      btnSettingsAuth: document.getElementById('btnSettingsAuth'),
       menuModal: document.getElementById('menuModal'),
       menuSheet: document.getElementById('menuSheet'),
       menuModalTitle: document.getElementById('menuModalTitle'),
@@ -3395,10 +3918,17 @@
       resultTitle: document.getElementById('resultTitle'),
       resultSub: document.getElementById('resultSub'),
       resultStarsRow: document.getElementById('resultStarsRow'),
+      resultBonusRow: document.getElementById('resultBonusRow'),
       statSpawned: document.getElementById('statSpawned'),
       statDefeated: document.getElementById('statDefeated'),
       statEarned: document.getElementById('statEarned'),
+      statDuration: document.getElementById('statDuration'),
+      statMvp: document.getElementById('statMvp'),
+      statScore: document.getElementById('statScore'),
       btnResultPrimary: document.getElementById('btnResultPrimary'),
+      btnResultCloudAction: document.getElementById('btnResultCloudAction'),
+      resultCloudActionLabel: document.getElementById('resultCloudActionLabel'),
+      resultOpenBrowserLink: document.getElementById('resultOpenBrowserLink'),
       minimapWrap: document.getElementById('minimapWrap'),
       btnAudio: document.getElementById('btnAudio'),
       iconAudioOn: document.getElementById('iconAudioOn'),
@@ -3724,7 +4254,7 @@
     // =========================================================================
     // 7. STAGE SETUP & ENTITY SPAWNING (INCLUDES MINER → WORKSHOP FORGE MORPH)
     // =========================================================================
-    function startStage(stageIdx, mode = 'campaign', isDemo = false) {
+    function startStage(stageIdx, mode = 'campaign', isDemo = false, extraOpts = {}) {
       stopHoldSpawn();
       releaseHeroControl(true);
       hideUnitTooltip();
@@ -3739,19 +4269,53 @@
       game.collapseTimer = 0;
       game.time = 0;
       turretTimer = 0;
+      enemyTurretTimer = 0;
+
+      game.recordedTimeline = [];
+      game.spawnCountsById = {};
+      game.ghostOpponent = mode === 'ghost' ? (extraOpts.ghost || null) : null;
+      game.ghostCursor = 0;
+      const dailyCfg = mode === 'daily' ? (extraOpts.daily || getDailySiegeConfig()) : null;
+      game.dailyMutator = dailyCfg ? dailyCfg.mutator : null;
+      if (mode === 'daily' && dailyCfg) game.stageIdx = dailyCfg.stageIdx;
+      game.duelOpponent = mode === 'duel' ? (extraOpts.opponentName || 'Friend') : '';
+      game.duelRoomCode = mode === 'duel' ? (extraOpts.roomCode || null) : null;
+      game.duelRole = mode === 'duel' ? (extraOpts.role || null) : null;
+      if (mode === 'duel') game.speedMult = 1;
 
       const st = STAGES[game.stageIdx];
       const ecoLv = save.upgrades.economy;
       const citLv = save.upgrades.citadel;
 
-      game.crystals = 115 + ecoLv * 20;
+      if (mode === 'duel') {
+        game.crystals = 130;
+        game.enemyCrystals = 130;
+        game.allyBaseMax = 2200;
+        game.enemyBaseMax = 2200;
+        game.blizzardMaxCd = 16;
+        game.sleighMaxCd = 20;
+      } else {
+        const mut = game.dailyMutator;
+        game.crystals = 115 + ecoLv * 20 + (mut && mut.bonusStartCrystals ? mut.bonusStartCrystals : 0);
+        game.enemyCrystals = mode === 'endless' ? 140 : st.enemyStartGold;
+        game.allyBaseMax = 1400 + citLv * 300;
+        if (mode === 'endless') {
+          game.enemyBaseMax = 999999;
+        } else if (mode === 'ghost' && game.ghostOpponent) {
+          const pr = Math.max(100, Math.min(2400, Number(game.ghostOpponent.powerRating) || 400));
+          game.enemyBaseMax = Math.round(1850 + pr * 0.95);
+        } else {
+          game.enemyBaseMax = Math.round(st.enemyHp * (mut ? mut.enemyHpMult : 1));
+        }
+        const cdScale = mut ? mut.cdMult : 1;
+        game.blizzardMaxCd = Math.max(9, (18 - citLv * 1.1) * cdScale);
+        game.sleighMaxCd = Math.max(10.5, (22 - citLv * 1.3) * cdScale);
+      }
+
       game.lastDisplayedCrystals = game.crystals;
       game.forgeLevel = 1;
-      game.enemyCrystals = mode === 'endless' ? 140 : st.enemyStartGold;
-      game.allyBaseMax = 1400 + citLv * 300;
       game.allyBaseHp = game.allyBaseMax;
       game.allyBaseHit = 0;
-      game.enemyBaseMax = mode === 'endless' ? 999999 : st.enemyHp;
       game.enemyBaseHp = game.enemyBaseMax;
       game.enemyBaseHit = 0;
 
@@ -3770,16 +4334,16 @@
       game.comboTimer = 0;
       game.highestComboBanner = 0;
 
-      game.blizzardMaxCd = Math.max(11, 18 - citLv * 1.1);
-      game.sleighMaxCd = Math.max(13, 22 - citLv * 1.3);
       game.blizzardCd = 0;
       game.sleighCd = 0;
       game.blizzardFxTimer = 0;
       game.supplyCrateTimer = 25;
 
       game.waveNum = 1;
-      game.waveTimer = isDemo ? 2.5 : 10.0;
-      game.waveIntervalCur = isDemo ? 7.0 : st.waveInterval;
+      game.waveTimer = isDemo ? 2.5 : (mode === 'ghost' ? 14.0 : 10.0);
+      game.waveIntervalCur = isDemo
+        ? 7.0
+        : (st.waveInterval * (game.dailyMutator ? game.dailyMutator.waveMult : 1));
       game.waveTelegraphed = false;
       game.lastStandTriggered = [false, false, false];
       game.enemyMinerCd = 3.0;
@@ -3835,10 +4399,28 @@
         spawnUnit('krampus_guard', -1, OBELISK_X + 100);
       } else {
         spawnUnit('eminers', -1, ENEMY_BASE_X - 36);
+        if (mode === 'duel') spawnUnit('eminers', -1, ENEMY_BASE_X - 58);
         spawnUnit('goblin', -1, ENEMY_BASE_X - 105);
         spawnUnit('goblin', -1, ENEMY_BASE_X - 135);
-        el.islandTitle.textContent = mode === 'endless' ? 'Endless Swarm' : `S${game.stageIdx + 1} · ${st.name}`;
-        showIslandAlert(mode === 'endless' ? 'ENDLESS SWARM BEGINS' : st.name.toUpperCase(), '#ffd60a', 2.2);
+
+        if (mode === 'endless') {
+          el.islandTitle.textContent = 'Endless Swarm';
+          showIslandAlert('ENDLESS SWARM BEGINS', '#ffd60a', 2.2);
+        } else if (mode === 'daily') {
+          el.islandTitle.textContent = `Daily · ${game.dailyMutator ? game.dailyMutator.title : st.name}`;
+          showIslandAlert(`DAILY SIEGE · ${(game.dailyMutator ? game.dailyMutator.title : st.name).toUpperCase()}`, '#ffd60a', 2.6);
+        } else if (mode === 'ghost') {
+          const gName = (game.ghostOpponent && game.ghostOpponent.commanderName) || 'Polar Ghost';
+          el.islandTitle.textContent = `Ghost · ${gName}`;
+          showIslandAlert(`GHOST BATTLE VS ${gName.toUpperCase()}`, '#7ae6ff', 2.6);
+        } else if (mode === 'duel') {
+          el.islandTitle.textContent = `1v1 · ${game.duelOpponent}`;
+          showIslandAlert(`LIVE 1V1 DUEL VS ${game.duelOpponent.toUpperCase()}`, '#34d368', 2.8);
+        } else {
+          el.islandTitle.textContent = `S${game.stageIdx + 1} · ${st.name}`;
+          showIslandAlert(st.name.toUpperCase(), '#ffd60a', 2.2);
+        }
+
         if (!save.prefs.seenTips) {
           el.onboardHint.classList.remove('hidden');
           el.onboardHint.style.opacity = '1';
@@ -3918,6 +4500,13 @@
         spawnUnit(id, 1, ALLY_BASE_X + 34 + i * 22 + (Math.random() - 0.5) * 12);
         game.spawnedCount++;
       }
+      game.spawnCountsById[id] = (game.spawnCountsById[id] || 0) + def.count;
+      if (game.recordedTimeline.length < 40) {
+        game.recordedTimeline.push(`${Math.max(1, Math.round(game.time))}:${id}`);
+      }
+      if (game.mode === 'duel' && window.SnowbrawlCloud) {
+        window.SnowbrawlCloud.sendDuelMessage({ type: 'spawn', unitId: id, count: def.count });
+      }
       return true;
     }
 
@@ -3925,9 +4514,22 @@
       const def = team === 1 ? ALLY_ROSTER.find(u => u.id === typeId) : ENEMY_TYPES[typeId];
       if (!def) return null;
 
-      const dmgMult = team === 1 ? (1 + save.upgrades.damage * 0.16) : (1 + (game.mode === 'endless' ? game.waveNum * 0.06 : game.stageIdx * 0.08));
+      let dmgMult, hpMult;
       const royalHpBonus = (team === 1 && game.forgeLevel >= 5) ? 1.18 : 1.0;
-      const hpMult = team === 1 ? ((1 + save.upgrades.health * 0.16) * royalHpBonus) : (1 + (game.mode === 'endless' ? game.waveNum * 0.08 : game.stageIdx * 0.10));
+      if (game.mode === 'duel') {
+        dmgMult = 1.08;
+        hpMult = team === 1 ? (1.08 * royalHpBonus) : 1.08;
+      } else if (team === 1) {
+        dmgMult = 1 + save.upgrades.damage * 0.16;
+        hpMult = (1 + save.upgrades.health * 0.16) * royalHpBonus;
+      } else if (game.mode === 'ghost' && game.ghostOpponent) {
+        const powerFactor = Math.max(0, Math.min(0.55, ((Number(game.ghostOpponent.powerRating) || 350) - 180) / 1400));
+        dmgMult = 1 + powerFactor;
+        hpMult = 1 + powerFactor * 1.08;
+      } else {
+        dmgMult = 1 + (game.mode === 'endless' ? game.waveNum * 0.06 : game.stageIdx * 0.08);
+        hpMult = 1 + (game.mode === 'endless' ? game.waveNum * 0.08 : game.stageIdx * 0.10);
+      }
 
       // Distribute miners across Z-staggered Safe Home Veins (0-2) and Rich Midfield Vein (3+)
       const existingMiners = def.role === 'miner' ? game.units.filter(m => m.team === team && m.role === 'miner').length : 0;
@@ -4378,6 +4980,9 @@
           life: 1.35 + Math.random() * 0.7, gravity: 110, confetti: true
         });
       }
+      if (game.mode === 'duel' && window.SnowbrawlCloud) {
+        window.SnowbrawlCloud.sendDuelMessage({ type: 'popoff' });
+      }
     }
 
     function castBlizzard() {
@@ -4410,6 +5015,9 @@
         });
       }
       spawnFloatText(targetX, worldGroundY - 92, frozen > 0 ? `FROZEN ×${frozen}` : 'BLIZZARD', '#7ae6ff', 16);
+      if (game.mode === 'duel' && window.SnowbrawlCloud) {
+        window.SnowbrawlCloud.sendDuelMessage({ type: 'blizzard' });
+      }
     }
 
     function castSleighVolley() {
@@ -4427,10 +5035,13 @@
         y: Math.max(70, worldGroundY - 220),
         speed: 520, targetX, dropCount: 5, dropTimer: 0.11, isPopOff: false
       });
+      if (game.mode === 'duel' && window.SnowbrawlCloud) {
+        window.SnowbrawlCloud.sendDuelMessage({ type: 'sleigh' });
+      }
     }
 
     function rushWaveEarly() {
-      if (game.over || game.collapsing || game.paused || game.titleDemo || game.waveTimer <= 0.4) return;
+      if (game.over || game.collapsing || game.paused || game.titleDemo || game.mode === 'duel' || game.waveTimer <= 0.4) return;
       game.waveTimer = 0.01;
       game.crystals += 18;
       flashCrystalDelta(18);
@@ -4677,7 +5288,8 @@
 
     function addPopOffCharge(amt) {
       if (game.popOffTimer > 0) return;
-      const mult = (1 + save.upgrades.popoff * 0.22) * (game.frenzyActive ? 1.5 : 1);
+      const dailyPop = game.dailyMutator ? (game.dailyMutator.popMult || 1) : 1;
+      const mult = (1 + (game.mode === 'duel' ? 0 : save.upgrades.popoff * 0.22)) * (game.frenzyActive ? 1.5 : 1) * dailyPop;
       const prev = game.popOffCharge;
       game.popOffCharge = Math.min(100, game.popOffCharge + amt * mult);
       if (prev < 100 && game.popOffCharge >= 100 && !game.titleDemo) {
@@ -4773,27 +5385,32 @@
           });
         }
         const pct = game.enemyBaseHp / game.enemyBaseMax;
-        [0.72, 0.42, 0.16].forEach((thr, idx) => {
-          if (pct <= thr && !game.lastStandTriggered[idx]) {
-            game.lastStandTriggered[idx] = true;
-            // Battle Cats-style Fortress Last Stand Frost Shockwave!
-            addHitStop(0.055);
-            addTrauma(0.6, -12, 0);
-            sfx.bossHorn();
-            spawnParticle(ENEMY_BASE_X - 20, worldGroundY - 20, { ring: true, r: 16, maxR: 260, color: '#7ae6ff', life: 0.48 });
-            for (const u of game.units) {
-              if (u.team === 1 && u.x > ENEMY_BASE_X - 260) {
-                u.vx -= 280;
-                u.stunTimer = Math.max(u.stunTimer, 0.4);
+        if (game.mode !== 'duel') {
+          [0.72, 0.42, 0.16].forEach((thr, idx) => {
+            if (pct <= thr && !game.lastStandTriggered[idx]) {
+              game.lastStandTriggered[idx] = true;
+              // Battle Cats-style Fortress Last Stand Frost Shockwave!
+              addHitStop(0.055);
+              addTrauma(0.6, -12, 0);
+              sfx.bossHorn();
+              spawnParticle(ENEMY_BASE_X - 20, worldGroundY - 20, { ring: true, r: 16, maxR: 260, color: '#7ae6ff', life: 0.48 });
+              for (const u of game.units) {
+                if (u.team === 1 && u.x > ENEMY_BASE_X - 260) {
+                  u.vx -= 280;
+                  u.stunTimer = Math.max(u.stunTimer, 0.4);
+                }
               }
+              showIslandAlert('KRAMPUS LAST STAND SHOCKWAVE!', '#7ae6ff', 2.4);
+              const n = 5 + idx * 2 + game.stageIdx;
+              for (let i = 0; i < n; i++) spawnUnit('goblin', -1, ENEMY_BASE_X - 40 - i * 13);
+              spawnUnit(idx === 2 && game.stageIdx >= 1 ? 'krampus_boss' : 'krampus_guard', -1, ENEMY_BASE_X - 48);
             }
-            showIslandAlert('KRAMPUS LAST STAND SHOCKWAVE!', '#7ae6ff', 2.4);
-            const n = 5 + idx * 2 + game.stageIdx;
-            for (let i = 0; i < n; i++) spawnUnit('goblin', -1, ENEMY_BASE_X - 40 - i * 13);
-            spawnUnit(idx === 2 && game.stageIdx >= 1 ? 'krampus_boss' : 'krampus_guard', -1, ENEMY_BASE_X - 48);
-          }
-        });
-        if (game.enemyBaseHp <= 0 && !game.titleDemo) triggerCollapseFinale(true);
+          });
+        }
+        if (game.enemyBaseHp <= 0 && !game.titleDemo) {
+          if (game.mode === 'duel' && window.SnowbrawlCloud) window.SnowbrawlCloud.sendDuelMessage({ type: 'victory' });
+          triggerCollapseFinale(true);
+        }
       } else {
         game.allyBaseHp = Math.max(0, game.allyBaseHp - dmg);
         game.allyBaseHit = 0.18;
@@ -4804,7 +5421,10 @@
             r: 2.5, color: i % 2 === 0 ? '#ff6b6b' : '#ffffff', life: 0.45, gravity: 300
           });
         }
-        if (game.allyBaseHp <= 0 && !game.titleDemo) triggerCollapseFinale(false);
+        if (game.allyBaseHp <= 0 && !game.titleDemo) {
+          if (game.mode === 'duel' && window.SnowbrawlCloud) window.SnowbrawlCloud.sendDuelMessage({ type: 'defeat' });
+          triggerCollapseFinale(false);
+        }
       }
     }
 
@@ -4983,13 +5603,15 @@
 
       // Tight Strategic Passive Economy: Miners + Rich Vein + Obelisk + Forge Lv drive real growth!
       const forgeTrickle = (game.forgeLevel - 1) * 2.0;
-      const baseTrickle = (2.2 + save.upgrades.economy * 1.2 + forgeTrickle) * (game.frenzyActive ? 1.5 : 1);
+      const ecoLvEff = game.mode === 'duel' ? 1 : save.upgrades.economy;
+      const dailyInc = game.dailyMutator ? (game.dailyMutator.incomeMult || 1) : 1;
+      const baseTrickle = (2.2 + ecoLvEff * 1.2 + forgeTrickle) * (game.frenzyActive ? 1.5 : 1) * dailyInc;
       const obeliskBonus = game.obeliskOwner === 1 ? 5.5 : 0;
       game.crystals += (baseTrickle + obeliskBonus) * dt;
       if (game.obeliskOwner === 1) addPopOffCharge(3.2 * dt);
 
-      const minerCycleSec = Math.max(4.4, 6.4 / (1 + save.upgrades.economy * 0.14));
-      const minerCarry = Math.round((17 + save.upgrades.economy * 4) * (game.forgeLevel >= 2 ? 1.15 : 1));
+      const minerCycleSec = Math.max(4.4, 6.4 / (1 + ecoLvEff * 0.14));
+      const minerCarry = Math.round((17 + ecoLvEff * 4) * (game.forgeLevel >= 2 ? 1.15 : 1));
       game.incomeEst = Math.round(baseTrickle + obeliskBonus + allyMiners * (minerCarry / minerCycleSec));
 
       // Supply Gift Crate parachute timer
@@ -5141,6 +5763,13 @@
     function getNextWaveIntel() {
       const st = STAGES[game.stageIdx];
       const w = game.waveNum;
+      if (game.mode === 'duel') {
+        return { label: `1v1 vs ${game.duelOpponent || 'Friend'}`, counter: 'Live P2P', urgent: false };
+      }
+      if (game.mode === 'ghost') {
+        const gName = (game.ghostOpponent && game.ghostOpponent.commanderName) || 'Ghost';
+        return { label: `Ghost: ${gName}`, counter: 'Read & Counter', urgent: false };
+      }
       if (game.mode === 'endless') {
         const hasBoss = w >= 4 && w % 2 === 0;
         const hasGuard = w >= 2;
@@ -5166,9 +5795,44 @@
     }
 
     function updateEnemyDirector(dt, enemyCount, enemyMiners) {
+      // Live 1v1 P2P Duels spawn strictly from the connected human opponent!
+      if (game.mode === 'duel') return;
+
       const st = STAGES[game.stageIdx];
       game.waveTimer -= dt; // Always decrement wave timer so Endless never stalls!
       if (enemyCount >= 68) return;
+
+      // Async Ghost Army Timeline Playback Mode!
+      if (game.mode === 'ghost') {
+        const tl = (game.ghostOpponent && Array.isArray(game.ghostOpponent.timeline)) ? game.ghostOpponent.timeline : [];
+        while (game.ghostCursor < tl.length) {
+          const raw = String(tl[game.ghostCursor] || '');
+          const parts = raw.split(':');
+          const sec = parseInt(parts[0], 10);
+          const allyId = parts[1];
+          if (isNaN(sec) || sec > game.time) break;
+          game.ghostCursor++;
+          const mapped = ALLY_TO_ENEMY_MAP[allyId];
+          if (mapped && ENEMY_TYPES[mapped]) {
+            const allyDef = ALLY_ROSTER.find(u => u.id === allyId);
+            const cnt = allyDef ? allyDef.count : 1;
+            for (let i = 0; i < cnt; i++) {
+              spawnUnit(mapped, -1, ENEMY_BASE_X - 38 - i * 16 - Math.random() * 14);
+            }
+          }
+        }
+        if (game.waveTimer <= 0) {
+          game.waveNum++;
+          game.waveTimer = 15.0;
+          game.waveIntervalCur = 15.0;
+          // Reinforce ghost build with light polar vanguard waves once timeline completes or slows
+          const goblins = Math.min(8, 3 + game.waveNum);
+          for (let i = 0; i < goblins; i++) spawnUnit('goblin', -1, ENEMY_BASE_X - 40 - i * 14);
+          spawnUnit(game.waveNum % 2 === 0 ? 'krampus_guard' : 'ice_archer', -1, ENEMY_BASE_X - 54);
+          if (game.waveNum >= 4 && game.waveNum % 3 === 0) spawnUnit('krampus_boss', -1, ENEMY_BASE_X - 60);
+        }
+        return;
+      }
 
       game.enemyCrystals += (game.mode === 'endless' ? (10 + game.waveNum * 2.0) : st.enemyIncome) * dt;
       game.enemyMinerCd -= dt;
@@ -5207,7 +5871,7 @@
           game.waveIntervalCur = Math.max(11.5, 18.0 - w * 0.35);
           game.waveTimer = game.waveIntervalCur;
         } else {
-          // Campaign Wave Fix: waves beyond st.waves.length repeat the final climax wave (no difficulty drop!)
+          // Campaign / Daily Siege waves beyond st.waves.length repeat the final climax wave (no difficulty drop!)
           const w = game.waveNum;
           const waveIdx = Math.min(w - 1, st.waves.length - 1);
           const wDef = st.waves[waveIdx];
@@ -5221,7 +5885,7 @@
             : (w > st.waves.length ? `SIEGE WAVE ${w}` : `KRAMPUS WAVE ${w}`);
           showIslandAlert(waveAlert, hasBoss ? '#ff564b' : '#7ae6ff', 2.1);
           game.waveNum++;
-          game.waveIntervalCur = st.waveInterval;
+          game.waveIntervalCur = st.waveInterval * (game.dailyMutator ? game.dailyMutator.waveMult : 1);
           game.waveTimer = game.waveIntervalCur;
         }
       }
@@ -5249,17 +5913,39 @@
     }
 
     let turretTimer = 0;
+    let enemyTurretTimer = 0;
     function updateWorkshopTurret(dt) {
       turretTimer -= dt;
-      if (turretTimer > 0) return;
-      let target = null, bestDist = game.stance === 'garrison' ? 460 : 340;
-      for (const u of game.units) if (u.team === -1 && u.x - ALLY_BASE_X < bestDist) { bestDist = u.x - ALLY_BASE_X; target = u; }
-      if (target) {
-        turretTimer = game.stance === 'garrison' ? 0.52 : 0.95;
-        const dmg = 18 + save.upgrades.citadel * 6 + (game.forgeLevel - 1) * 4;
-        fireArrow(ALLY_BASE_X + 22, -16, 94, target, 1, dmg);
-        if (game.forgeLevel >= 3) {
-          fireArrow(ALLY_BASE_X + 10, -24, 118, target, 1, Math.round(dmg * 0.8));
+      if (turretTimer <= 0) {
+        let target = null, bestDist = game.stance === 'garrison' ? 460 : 340;
+        for (const u of game.units) if (u.team === -1 && u.x - ALLY_BASE_X < bestDist) { bestDist = u.x - ALLY_BASE_X; target = u; }
+        if (target) {
+          turretTimer = game.stance === 'garrison' ? 0.52 : 0.95;
+          const citLvEff = game.mode === 'duel' ? 1 : save.upgrades.citadel;
+          const dmg = 18 + citLvEff * 6 + (game.forgeLevel - 1) * 4;
+          fireArrow(ALLY_BASE_X + 22, -16, 94, target, 1, dmg);
+          if (game.forgeLevel >= 3) {
+            fireArrow(ALLY_BASE_X + 10, -24, 118, target, 1, Math.round(dmg * 0.8));
+          }
+        }
+      }
+
+      // Krampus Citadel Frost Spire Turret Defense (simulator-tuned anti-rush pacing!)
+      if (!game.titleDemo && game.mode !== 'endless') {
+        enemyTurretTimer -= dt;
+        if (enemyTurretTimer <= 0) {
+          let eTarget = null, eBest = 330;
+          for (const u of game.units) {
+            if (u.team === 1 && !u.onRoof && ENEMY_BASE_X - u.x < eBest) {
+              eBest = ENEMY_BASE_X - u.x;
+              eTarget = u;
+            }
+          }
+          if (eTarget) {
+            enemyTurretTimer = 1.0;
+            const eDmg = game.mode === 'duel' ? 24 : (16 + game.stageIdx * 6);
+            fireArrow(ENEMY_BASE_X - 22, -16, 102, eTarget, -1, eDmg);
+          }
         }
       }
     }
@@ -8387,27 +9073,33 @@
       const activeWave = Math.max(1, game.waveNum - 1);
       const waveStr = game.paused && !game.titleDemo
         ? 'PAUSED'
-        : (game.mode === 'endless'
-          ? `W${activeWave} ∞`
-          : (activeWave > st.waves.length ? `SIEGE W${activeWave}` : `W${activeWave}/${st.waves.length}`));
+        : (game.mode === 'duel'
+          ? 'LIVE P2P'
+          : (game.mode === 'ghost'
+            ? `GHOST W${activeWave}`
+            : (game.mode === 'endless'
+              ? `W${activeWave} ∞`
+              : (activeWave > st.waves.length ? `SIEGE W${activeWave}` : `W${activeWave}/${st.waves.length}`))));
       hudTxt('iWave', el.islandWave, waveStr);
-      const dotCol = game.paused && !game.titleDemo ? '#ff9f0a' : (game.frenzyActive ? '#ffd60a' : '#30d158');
+      const dotCol = game.paused && !game.titleDemo ? '#ff9f0a' : (game.mode === 'duel' ? '#34d368' : (game.frenzyActive ? '#ffd60a' : '#30d158'));
       if (_hud.iDot !== dotCol) {
         _hud.iDot = dotCol;
         el.islandDot.style.background = dotCol;
         el.islandDot.style.boxShadow = `0 0 8px ${dotCol}`;
       }
 
-      const waveProg = Math.max(0, Math.min(1, 1 - (game.waveTimer / Math.max(1, game.waveIntervalCur))));
+      const waveProg = game.mode === 'duel'
+        ? 1
+        : Math.max(0, Math.min(1, 1 - (game.waveTimer / Math.max(1, game.waveIntervalCur))));
       hudScaleX('wTick', el.waveTickerFill, waveProg);
-      const wCol = game.waveTimer <= 3.0 ? '#ff453a' : (game.frenzyActive ? '#ffd60a' : '#5ac8fa');
+      const wCol = game.mode === 'duel' ? '#34d368' : (game.waveTimer <= 3.0 ? '#ff453a' : (game.frenzyActive ? '#ffd60a' : '#5ac8fa'));
       if (_hud.wCol !== wCol) { _hud.wCol = wCol; el.waveTickerFill.style.background = wCol; }
 
       // Live Next-Wave Scout Intel Pill (Tablet/Desktop tactical wave composition & counter guidance!)
       const intel = getNextWaveIntel();
       hudTxt('intelL', el.waveIntelText, intel.label);
       hudTxt('intelC', el.waveIntelCounter, intel.counter);
-      const intelCol = intel.urgent ? '#ff564b' : '#7ae6ff';
+      const intelCol = intel.urgent ? '#ff564b' : (game.mode === 'duel' ? '#34d368' : '#7ae6ff');
       if (_hud.intelCol !== intelCol) {
         _hud.intelCol = intelCol;
         el.waveIntelDot.style.background = intelCol;
@@ -8415,7 +9107,7 @@
       }
 
       // Show Rush Wave pill when wave is waiting (between 1.5s and waveInterval - 2s)
-      const showRush = !game.titleDemo && !game.over && game.waveTimer > 2.0 && game.waveTimer < game.waveIntervalCur - 1.5;
+      const showRush = !game.titleDemo && !game.over && game.mode !== 'duel' && game.mode !== 'ghost' && game.waveTimer > 2.0 && game.waveTimer < game.waveIntervalCur - 1.5;
       hudToggle('rush', el.btnRushWave, 'hidden', !showRush);
 
       // GPU-composited Citadel HP Bars + Obelisk Capture Ring
@@ -9372,6 +10064,34 @@
       el.stageList.appendChild(endlessRow);
     }
 
+    function computeBattleScore(won, starRating) {
+      const hpBonus = Math.round((Math.max(0, game.allyBaseHp) / Math.max(1, game.allyBaseMax)) * 600);
+      const waveBonus = game.mode === 'endless' ? Math.max(0, game.waveNum - 1) * 320 : (game.stageIdx + 1) * 180;
+      const killBonus = game.defeatedCount * 22;
+      const speedBonus = won ? Math.max(0, Math.round(480 - game.time * 1.4)) : 0;
+      return Math.max(10, Math.min(999999, hpBonus + waveBonus + killBonus + speedBonus + starRating * 150));
+    }
+
+    function getMvpUnitName() {
+      let bestId = null, bestCnt = 0;
+      for (const id in game.spawnCountsById) {
+        if (id === 'miner') continue;
+        if (game.spawnCountsById[id] > bestCnt) { bestCnt = game.spawnCountsById[id]; bestId = id; }
+      }
+      if (!bestId) return 'Elf Vanguard';
+      const def = ALLY_ROSTER.find(u => u.id === bestId);
+      return def ? def.name.replace(/\s*×\d+$/, '') : 'Elf Vanguard';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function finishBattle(won) {
       game.over = true;
       stopHoldSpawn();
@@ -9379,51 +10099,176 @@
       clearPilotInputs();
       const st = STAGES[game.stageIdx];
       let earned = 0, starRating = 0;
+      const bonuses = [];
+      if (!Array.isArray(save.claimedMilestones)) save.claimedMilestones = [];
+
+      const hpRatio = game.allyBaseHp / Math.max(1, game.allyBaseMax);
+      const reachedWave = Math.max(1, game.waveNum - 1);
 
       if (won) {
         sfx.victory();
-        const hpRatio = game.allyBaseHp / game.allyBaseMax;
         starRating = hpRatio > 0.78 ? 3 : (hpRatio > 0.4 ? 2 : 1);
-        earned = st.rewardStars + starRating * 10;
+        if (game.mode === 'daily') {
+          earned = st.rewardStars + starRating * 10;
+          const dailyKey = `daily_${getTodayDateKey()}`;
+          if (!save.claimedMilestones.includes(dailyKey)) {
+            save.claimedMilestones.push(dailyKey);
+            earned += 60;
+            bonuses.push('Daily Bounty +60★');
+          }
+        } else if (game.mode === 'ghost') {
+          earned = 30 + starRating * 10;
+          save.ghostWins = (save.ghostWins || 0) + 1;
+          bonuses.push('Ghost Arena +30★');
+        } else if (game.mode === 'duel') {
+          earned = 45 + starRating * 10;
+          save.duelWins = (save.duelWins || 0) + 1;
+          bonuses.push('1v1 Duel Victory +45★');
+        } else {
+          earned = st.rewardStars + starRating * 10;
+          const firstKey = `s${game.stageIdx}_clear`;
+          if (!save.claimedMilestones.includes(firstKey)) {
+            save.claimedMilestones.push(firstKey);
+            earned += 35;
+            bonuses.push('First Clear +35★');
+          }
+          const perfKey = `s${game.stageIdx}_3star`;
+          if (starRating === 3 && !save.claimedMilestones.includes(perfKey)) {
+            save.claimedMilestones.push(perfKey);
+            earned += 30;
+            bonuses.push('3★ Mastery +30★');
+          }
+          save.stageStars[game.stageIdx] = Math.max(save.stageStars[game.stageIdx] || 0, starRating);
+          if (game.stageIdx + 1 > save.unlockedStage && game.stageIdx + 1 < STAGES.length) save.unlockedStage = game.stageIdx + 1;
+        }
         save.stars += earned;
-        save.stageStars[game.stageIdx] = Math.max(save.stageStars[game.stageIdx] || 0, starRating);
-        if (game.stageIdx + 1 > save.unlockedStage && game.stageIdx + 1 < STAGES.length) save.unlockedStage = game.stageIdx + 1;
-        persistSave();
       } else {
         sfx.defeat();
-        earned = Math.max(12, Math.floor(game.defeatedCount * 0.8));
-        save.stars += earned; persistSave();
+        earned = Math.max(14, Math.floor(game.defeatedCount * 0.9));
+        if (game.mode === 'endless' && reachedWave > save.bestEndlessWave) {
+          save.bestEndlessWave = reachedWave;
+          bonuses.push(`New Endless Best W${reachedWave}!`);
+        }
+        save.stars += earned;
       }
+
+      const battleScore = computeBattleScore(won, starRating);
+      if (game.mode === 'daily') {
+        const today = getTodayDateKey();
+        if (save.dailyDate !== today) { save.dailyDate = today; save.bestDailyScore = 0; }
+        if (battleScore > (save.bestDailyScore || 0)) save.bestDailyScore = battleScore;
+      }
+      persistSave();
+
+      // Snapshot completed run for optional Arena Ghost / Leaderboard publication
+      const publishMode = game.mode === 'endless' ? 'endless' : (game.mode === 'daily' ? 'daily' : 'ghost');
+      lastCompletedRun = {
+        mode: publishMode,
+        won,
+        stageIdx: game.stageIdx,
+        powerRating: computePowerRating(),
+        bestWave: game.mode === 'endless' ? reachedWave : Math.max(1, game.waveNum - 1),
+        score: battleScore,
+        durationSec: Math.max(1, Math.round(game.time)),
+        timeline: game.recordedTimeline.slice(0, 40)
+      };
 
       el.resultIcon.innerHTML = won
         ? `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`
         : `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>`;
       el.resultIcon.style.background = won ? 'rgba(48, 209, 88, 0.18)' : 'rgba(255, 59, 48, 0.18)';
       el.resultIcon.style.color = won ? '#34d368' : '#ff564b';
-      el.resultTitle.textContent = won ? 'North Pole Saved!' : (game.mode === 'endless' ? `Reached Wave ${Math.max(1, game.waveNum - 1)}!` : 'Workshop Overrun');
-      el.resultSub.textContent = won
-        ? `${st.name} cleared! Krampus's forces retreated into the blizzard.`
-        : 'Upgrade your elves in Santa\'s Workshop and pop off harder!';
+
+      if (game.mode === 'duel') {
+        el.resultTitle.textContent = won ? 'Duel Victory!' : 'Duel Defeat';
+        el.resultSub.textContent = won
+          ? `You outplayed ${game.duelOpponent || 'your rival'} in a live 1v1 Stickman Siege!`
+          : `${game.duelOpponent || 'Your rival'} broke through Santa's gates. Rematch in the Arena!`;
+      } else if (game.mode === 'ghost') {
+        const gName = (game.ghostOpponent && game.ghostOpponent.commanderName) || 'Ghost Commander';
+        el.resultTitle.textContent = won ? 'Ghost Outplayed!' : 'Ghost Held the Line';
+        el.resultSub.textContent = won
+          ? `You defeated ${gName}'s recorded army build!`
+          : `${gName}'s timeline overwhelmed your frontline. Forge upgrades and strike back!`;
+      } else if (game.mode === 'daily') {
+        el.resultTitle.textContent = won ? 'Daily Siege Cleared!' : 'Daily Siege Failed';
+        el.resultSub.textContent = won
+          ? `${game.dailyMutator ? game.dailyMutator.title : st.name} conquered! Post your score to today's leaderboard.`
+          : 'Adapt your counter-units to today\'s polar mutator and retry!';
+      } else {
+        el.resultTitle.textContent = won ? 'North Pole Saved!' : (game.mode === 'endless' ? `Reached Wave ${reachedWave}!` : 'Workshop Overrun');
+        el.resultSub.textContent = won
+          ? `${st.name} cleared! Krampus's forces retreated into the blizzard.`
+          : 'Upgrade your elves in Santa\'s Workshop and pop off harder!';
+      }
 
       // Staggered popping Star Reveal!
       el.resultStarsRow.innerHTML = won
         ? [1, 2, 3].map((n, i) => `<span class="star-pop" style="animation-delay:${i * 170}ms; color:${n <= starRating ? '#ffd60a' : 'rgba(150,160,180,0.28)'}; text-shadow:${n <= starRating ? '0 0 16px rgba(255,214,10,0.6)' : 'none'};">★</span>`).join('')
         : '';
+
+      if (el.resultBonusRow) {
+        if (bonuses.length > 0) {
+          el.resultBonusRow.innerHTML = bonuses.map(b => `<span class="result-bonus-pill">✦ ${escapeHtml(b)}</span>`).join('');
+          el.resultBonusRow.classList.remove('hidden');
+        } else {
+          el.resultBonusRow.innerHTML = '';
+          el.resultBonusRow.classList.add('hidden');
+        }
+      }
+
       el.statSpawned.textContent = game.spawnedCount;
       el.statDefeated.textContent = game.defeatedCount;
       el.statEarned.textContent = `+${earned}★`;
+      if (el.statDuration) el.statDuration.textContent = formatDuration(game.time);
+      if (el.statMvp) el.statMvp.textContent = getMvpUnitName();
+      if (el.statScore) el.statScore.textContent = battleScore.toLocaleString();
+
+      // Contextual Cloud Save / Publish to Arena button
+      refreshResultCloudButton();
 
       const hasNext = won && game.mode === 'campaign' && game.stageIdx + 1 < STAGES.length;
-      el.btnResultPrimary.textContent = hasNext ? `Play Stage ${game.stageIdx + 2}` : (won ? 'Try Endless Swarm' : 'Try Again');
-      el.btnResultPrimary.onclick = () => {
-        closeModals();
-        if (hasNext) startStage(game.stageIdx + 1, 'campaign', false);
-        else if (won) startStage(0, 'endless', false);
-        else startStage(game.stageIdx, game.mode, false);
-      };
+      if (game.mode === 'duel') {
+        el.btnResultPrimary.textContent = 'Back to 1v1 Arena';
+        el.btnResultPrimary.onclick = () => {
+          if (window.SnowbrawlCloud) window.SnowbrawlCloud.closeDuelRoom();
+          closeModals();
+          openArena('duel');
+        };
+      } else if (game.mode === 'ghost') {
+        el.btnResultPrimary.textContent = 'Next Ghost Challenger';
+        el.btnResultPrimary.onclick = () => { closeModals(); openArena('ghost'); };
+      } else {
+        el.btnResultPrimary.textContent = hasNext ? `Play Stage ${game.stageIdx + 2}` : (won ? 'Try Endless Swarm' : 'Try Again');
+        el.btnResultPrimary.onclick = () => {
+          closeModals();
+          if (hasNext) startStage(game.stageIdx + 1, 'campaign', false);
+          else if (won) startStage(0, 'endless', false);
+          else startStage(game.stageIdx, game.mode, false, game.mode === 'daily' ? { daily: getDailySiegeConfig() } : {});
+        };
+      }
 
       updateHudStatic();
       el.resultModal.classList.add('open');
+    }
+
+    function refreshResultCloudButton() {
+      if (!el.btnResultCloudAction || !el.resultCloudActionLabel) return;
+      el.resultOpenBrowserLink?.classList.add('hidden');
+      el.btnResultCloudAction.disabled = false;
+      if (!currentCloudUser) {
+        el.resultCloudActionLabel.textContent = 'Sign in with Google to Save Progress & Publish';
+      } else if (lastCompletedRun && (lastCompletedRun.won || lastCompletedRun.mode === 'endless' || lastCompletedRun.mode === 'daily')) {
+        const label = lastCompletedRun.mode === 'endless'
+          ? `Post Wave ${lastCompletedRun.bestWave} to Endless Leaderboard`
+          : (lastCompletedRun.mode === 'daily'
+            ? `Post ${lastCompletedRun.score.toLocaleString()} pts to Daily Board`
+            : 'Publish Ghost Army to Polar Arena');
+        el.resultCloudActionLabel.textContent = label;
+      } else {
+        el.resultCloudActionLabel.textContent = 'Progress Synced to Cloud ✓';
+        el.btnResultCloudAction.disabled = true;
+      }
     }
 
     function setMenuTab(tab) {
@@ -9446,13 +10291,386 @@
       }
       if (el.menuModalSub) {
         el.menuModalSub.textContent = isSettings
-          ? 'Audio, sky atmosphere, and 2.5D controls'
+          ? 'Audio, sky atmosphere, cloud save, and 2.5D controls'
           : (game.titleDemo ? 'Select a landmark to inspect forces or deploy' : 'Paused · Select a landmark to inspect or deploy');
       }
     }
 
     document.getElementById('tabBtnSieges').addEventListener('click', () => { sfx.tap(); setMenuTab('sieges'); });
     document.getElementById('tabBtnSettings').addEventListener('click', () => { sfx.tap(); setMenuTab('settings'); });
+
+    // =========================================================================
+    // 12B. CLOUD SAVE AUTH, POLAR ARENA, DAILY SIEGE, LEADERBOARD & 1V1 DUELS
+    // =========================================================================
+    let activeArenaTab = 'ghost';
+    let activeBoardMode = 'endless';
+    let duelJoinCodePending = null;
+
+    const STARTER_BOT_GHOST = {
+      id: 'starter_vanguard_ghost',
+      commanderName: 'Arctic Vanguard (Starter Ghost)',
+      mode: 'ghost',
+      stageIdx: 1,
+      powerRating: 320,
+      score: 1450,
+      timeline: [
+        '4:miner', '9:swarm', '15:archer', '21:miner', '28:shield',
+        '35:swarm', '42:archer', '50:bomber', '60:shield', '70:swarm',
+        '82:archer', '94:titan', '108:swarm', '120:bomber'
+      ]
+    };
+
+    function showAuthBrowserFallback(target) {
+      const url = window.SnowbrawlCloud ? window.SnowbrawlCloud.getStandaloneUrl() : window.location.href;
+      if (target === 'result' && el.resultOpenBrowserLink) {
+        el.resultOpenBrowserLink.href = url;
+        el.resultOpenBrowserLink.classList.remove('hidden');
+      } else if (el.arenaBrowserAuthBanner && el.arenaOpenBrowserLink) {
+        el.arenaOpenBrowserLink.href = url;
+        el.arenaBrowserAuthBanner.classList.remove('hidden');
+      }
+    }
+
+    async function handleGoogleSignIn(source = 'arena') {
+      if (!window.SnowbrawlCloud) return null;
+      try {
+        const user = await window.SnowbrawlCloud.signIn();
+        el.arenaBrowserAuthBanner?.classList.add('hidden');
+        el.resultOpenBrowserLink?.classList.add('hidden');
+        return user;
+      } catch (err) {
+        if (err && err.needsBrowserTab) {
+          showAuthBrowserFallback(source);
+        }
+        return null;
+      }
+    }
+
+    function syncAccountUi() {
+      const u = currentCloudUser;
+      if (el.btnTitleAccount && el.titleAccountText) {
+        el.btnTitleAccount.classList.toggle('signed-in', Boolean(u));
+        el.titleAccountText.textContent = u ? u.displayName : 'Sign in';
+      }
+      if (el.arenaAccountSub && el.btnArenaAuthAction) {
+        el.arenaAccountSub.textContent = u
+          ? `Signed in as ${u.displayName} · Cloud Save Active`
+          : 'Sign in with Google for Cloud Saves, Ghost PvP & Live 1v1';
+        el.btnArenaAuthAction.textContent = u ? 'Sign out' : 'Sign in';
+      }
+      if (el.settingsAccountName && el.settingsAccountSub && el.btnSettingsAuth) {
+        el.settingsAccountName.textContent = u ? `Commander · ${u.displayName}` : 'Cloud Save · Not Signed In';
+        el.settingsAccountSub.textContent = u
+          ? 'Stars, Workshop upgrades & records synced automatically'
+          : 'Sign in with Google to sync stars across phone & desktop';
+        el.btnSettingsAuth.textContent = u ? 'Sign out' : 'Sign in';
+      }
+      if (el.btnPublishLastGhost) {
+        el.btnPublishLastGhost.classList.toggle('hidden', !(u && lastCompletedRun && lastCompletedRun.timeline && lastCompletedRun.timeline.length > 0));
+      }
+      if (el.duelAuthGate && el.duelControlsWrap) {
+        el.duelAuthGate.classList.toggle('hidden', Boolean(u));
+        el.duelControlsWrap.classList.toggle('hidden', !u);
+      }
+      refreshResultCloudButton();
+    }
+
+    function renderDailySiegeCard() {
+      const daily = getDailySiegeConfig();
+      if (el.dailyDateLabel) el.dailyDateLabel.textContent = daily.dateKey;
+      if (el.dailyTitle) el.dailyTitle.textContent = daily.mutator.title;
+      if (el.dailyMutatorDesc) el.dailyMutatorDesc.textContent = daily.mutator.desc;
+      if (el.dailyLandmarkBadge) el.dailyLandmarkBadge.textContent = `Stage ${daily.stageIdx + 1} · ${daily.stage.name}`;
+      const best = save.dailyDate === daily.dateKey && save.bestDailyScore > 0
+        ? save.bestDailyScore.toLocaleString()
+        : '—';
+      if (el.dailyBestLabel) el.dailyBestLabel.textContent = `Best: ${best}`;
+    }
+
+    function makeSignInGateCard(headline, subtitle) {
+      const wrap = document.createElement('div');
+      wrap.className = 'glass-tile rounded-2xl p-5 text-center space-y-3';
+      wrap.innerHTML = `
+        <div class="font-display text-sm sm:text-base font-extrabold text-white">${escapeHtml(headline)}</div>
+        <p class="text-xs muted-copy max-w-[360px] mx-auto leading-relaxed">${escapeHtml(subtitle)}</p>
+      `;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-google-signin g-btn h-10 px-4 rounded-xl text-xs font-bold inline-flex items-center gap-2';
+      btn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.7 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.6c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg><span>Sign in with Google</span>`;
+      btn.addEventListener('click', async () => {
+        sfx.tap();
+        const u = await handleGoogleSignIn('arena');
+        if (u) { loadGhostArmies(); loadLeaderboard(); }
+      });
+      wrap.appendChild(btn);
+      return wrap;
+    }
+
+    function buildGhostRow(entry, isStarter = false) {
+      const row = document.createElement('div');
+      const isSelf = currentCloudUser && entry.ownerId === currentCloudUser.uid;
+      row.className = `arena-row-card${isSelf ? ' is-self' : ''}`;
+      const stName = STAGES[Math.max(0, Math.min(STAGES.length - 1, Number(entry.stageIdx) || 0))].name;
+      const steps = Array.isArray(entry.timeline) ? entry.timeline.length : 0;
+
+      const left = document.createElement('div');
+      left.className = 'min-w-0';
+      const title = document.createElement('div');
+      title.className = 'text-xs sm:text-sm font-bold text-white truncate';
+      title.textContent = entry.commanderName || 'Elf Commander';
+      const meta = document.createElement('div');
+      meta.className = 'text-[11px] muted-copy truncate mt-0.5';
+      meta.textContent = `${stName} · Power ${entry.powerRating || 300} · ${steps} orders${isSelf ? ' · Your Build' : ''}`;
+      left.appendChild(title);
+      left.appendChild(meta);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-primary-frost g-btn h-9 px-3.5 rounded-xl text-xs font-bold shrink-0';
+      btn.textContent = isStarter ? 'Practice ▶' : 'Battle ▶';
+      btn.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.popOff();
+        closeModals();
+        el.titleOverlay.classList.add('hidden');
+        canvas.style.cursor = 'crosshair';
+        startStage(Math.max(0, Math.min(STAGES.length - 1, Number(entry.stageIdx) || 1)), 'ghost', false, { ghost: entry });
+      });
+
+      row.appendChild(left);
+      row.appendChild(btn);
+      return row;
+    }
+
+    async function loadGhostArmies() {
+      if (!el.ghostListContainer) return;
+      renderDailySiegeCard();
+      el.ghostListContainer.innerHTML = '';
+
+      // Always offer Starter Practice Ghost even before sign-in so players can try Ghost PvP immediately
+      if (!currentCloudUser || !window.SnowbrawlCloud) {
+        el.ghostListContainer.appendChild(buildGhostRow(STARTER_BOT_GHOST, true));
+        el.ghostListContainer.appendChild(makeSignInGateCard(
+          'Unlock Real Commander Ghosts',
+          'Sign in with Google to challenge other commanders\' published armies and upload your own winning timeline.'
+        ));
+        return;
+      }
+
+      const loading = document.createElement('div');
+      loading.className = 'text-xs muted-copy py-4 text-center';
+      loading.textContent = 'Scanning Polar Arena commanders...';
+      el.ghostListContainer.appendChild(loading);
+
+      try {
+        const list = await window.SnowbrawlCloud.listGhostArmies('ghost', 12);
+        el.ghostListContainer.innerHTML = '';
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'text-xs muted-copy text-center py-2';
+          empty.textContent = 'Be the first commander to publish a Ghost Army after winning a battle!';
+          el.ghostListContainer.appendChild(empty);
+          el.ghostListContainer.appendChild(buildGhostRow(STARTER_BOT_GHOST, true));
+        } else {
+          list.forEach((g) => el.ghostListContainer.appendChild(buildGhostRow(g, false)));
+        }
+      } catch (err) {
+        el.ghostListContainer.innerHTML = '';
+        el.ghostListContainer.appendChild(buildGhostRow(STARTER_BOT_GHOST, true));
+      }
+    }
+
+    async function loadLeaderboard() {
+      if (!el.leaderboardListContainer) return;
+      el.leaderboardListContainer.innerHTML = '';
+
+      if (!currentCloudUser || !window.SnowbrawlCloud) {
+        el.leaderboardListContainer.appendChild(makeSignInGateCard(
+          'Global Polar Leaderboards',
+          'Sign in with Google to view top Endless Frontier waves and today\'s Daily Siege high scores.'
+        ));
+        return;
+      }
+
+      const loading = document.createElement('div');
+      loading.className = 'text-xs muted-copy py-4 text-center';
+      loading.textContent = 'Loading rankings...';
+      el.leaderboardListContainer.appendChild(loading);
+
+      try {
+        const rows = await window.SnowbrawlCloud.listGhostArmies(activeBoardMode, 15);
+        el.leaderboardListContainer.innerHTML = '';
+        if (!rows.length) {
+          const empty = document.createElement('div');
+          empty.className = 'glass-tile rounded-2xl p-5 text-center text-xs muted-copy';
+          empty.textContent = activeBoardMode === 'daily'
+            ? 'No Daily Siege scores posted yet today. Beat today\'s siege and claim #1!'
+            : 'No Endless Frontier runs posted yet. Survive Endless waves and claim #1!';
+          el.leaderboardListContainer.appendChild(empty);
+          return;
+        }
+        rows.forEach((r, idx) => {
+          const rank = idx + 1;
+          const isSelf = currentCloudUser && r.ownerId === currentCloudUser.uid;
+          const card = document.createElement('div');
+          card.className = `arena-row-card${isSelf ? ' is-self' : ''}`;
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2.5 min-w-0';
+          const badge = document.createElement('span');
+          badge.className = `arena-rank-badge${rank <= 3 ? ` rank-${rank}` : ''}`;
+          badge.textContent = `#${rank}`;
+          const info = document.createElement('div');
+          info.className = 'min-w-0';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'text-xs sm:text-sm font-bold text-white truncate';
+          nameEl.textContent = `${r.commanderName || 'Commander'}${isSelf ? ' (You)' : ''}`;
+          const subEl = document.createElement('div');
+          subEl.className = 'text-[11px] muted-copy tabular truncate';
+          subEl.textContent = `Power ${r.powerRating || 0} · ${formatDuration(r.durationSec || 0)}`;
+          info.appendChild(nameEl);
+          info.appendChild(subEl);
+          left.appendChild(badge);
+          left.appendChild(info);
+
+          const right = document.createElement('div');
+          right.className = 'text-right shrink-0';
+          const primary = document.createElement('div');
+          primary.className = 'text-xs sm:text-sm font-extrabold tabular';
+          primary.style.color = '#fde68a';
+          primary.textContent = activeBoardMode === 'endless'
+            ? `Wave ${r.bestWave || 1}`
+            : `${(r.score || 0).toLocaleString()} pts`;
+          const secondary = document.createElement('div');
+          secondary.className = 'text-[10px] muted-copy tabular';
+          secondary.textContent = activeBoardMode === 'endless'
+            ? `${(r.score || 0).toLocaleString()} pts`
+            : (r.dailyKey || getTodayDateKey());
+          right.appendChild(primary);
+          right.appendChild(secondary);
+
+          card.appendChild(left);
+          card.appendChild(right);
+          el.leaderboardListContainer.appendChild(card);
+        });
+      } catch (err) {
+        el.leaderboardListContainer.innerHTML = `<div class="text-xs text-red-300 text-center py-4">Could not load rankings right now. Tap Refresh to try again.</div>`;
+      }
+    }
+
+    async function publishRunToCloud(run) {
+      if (!run || !window.SnowbrawlCloud) return false;
+      if (!currentCloudUser) {
+        const u = await handleGoogleSignIn('result');
+        if (!u) return false;
+      }
+      try {
+        await window.SnowbrawlCloud.publishGhostEntry({
+          mode: run.mode,
+          stageIdx: run.stageIdx,
+          powerRating: run.powerRating,
+          bestWave: run.bestWave,
+          score: run.score,
+          durationSec: run.durationSec,
+          timeline: run.timeline
+        });
+        sfx.crystal(20);
+        return true;
+      } catch (err) {
+        console.warn('Publish error:', err);
+        return false;
+      }
+    }
+
+    function handleIncomingDuelMessage(msg) {
+      if (!msg || typeof msg !== 'object' || game.mode !== 'duel' || game.over || game.collapsing) return;
+      if (msg.type === 'spawn') {
+        const mapped = ALLY_TO_ENEMY_MAP[msg.unitId];
+        const cnt = Math.max(1, Math.min(3, Number(msg.count) || 1));
+        if (mapped && ENEMY_TYPES[mapped]) {
+          for (let i = 0; i < cnt; i++) {
+            spawnUnit(mapped, -1, ENEMY_BASE_X - 38 - i * 16);
+          }
+        }
+      } else if (msg.type === 'blizzard') {
+        sfx.freeze();
+        addTrauma(0.32, 6, 0);
+        const frontX = getFrontlineX();
+        showIslandAlert('RIVAL CAST BLIZZARD!', '#7ae6ff', 2.0);
+        for (const u of game.units) {
+          if (u.team === 1 && Math.abs(u.x - frontX) < 280) {
+            u.freezeTimer = Math.max(u.freezeTimer || 0, 3.2);
+            damageUnit(u, 22, -20, '#7ae6ff', false);
+          }
+        }
+        for (let i = 0; i < 24; i++) {
+          spawnParticle(frontX + (Math.random() - 0.5) * 300, worldGroundY - 40 - Math.random() * 140, {
+            vx: 95 + Math.random() * 75, vy: 65 + Math.random() * 105,
+            r: 2.5 + Math.random() * 3, color: '#a8ecff', life: 0.85, gravity: 30
+          });
+        }
+      } else if (msg.type === 'sleigh') {
+        sfx.bossHorn();
+        showIslandAlert('RIVAL COAL AIRSTRIKE!', '#ff564b', 2.0);
+        spawnUnit('coal_bomber', -1, ENEMY_BASE_X - 42);
+        spawnUnit('coal_bomber', -1, ENEMY_BASE_X - 64);
+      } else if (msg.type === 'popoff') {
+        sfx.bossHorn();
+        showIslandAlert('RIVAL POP-OFF OVERDRIVE!', '#ff564b', 2.4);
+        for (let i = 0; i < 6; i++) spawnUnit('goblin', -1, ENEMY_BASE_X - 46 - i * 14);
+        spawnUnit('ice_archer', -1, ENEMY_BASE_X - 60);
+        spawnUnit('ice_archer', -1, ENEMY_BASE_X - 78);
+      } else if (msg.type === 'defeat') {
+        if (!game.over && !game.collapsing) triggerCollapseFinale(true);
+      } else if (msg.type === 'victory') {
+        if (!game.over && !game.collapsing) triggerCollapseFinale(false);
+      } else if (msg.type === 'hello' && msg.name) {
+        game.duelOpponent = String(msg.name).slice(0, 32);
+        el.islandTitle.textContent = `1v1 · ${game.duelOpponent}`;
+      }
+    }
+
+    function launchLiveDuelMatch(info) {
+      closeModals();
+      el.titleOverlay.classList.add('hidden');
+      canvas.style.cursor = 'crosshair';
+      if (window.SnowbrawlCloud && currentCloudUser) {
+        window.SnowbrawlCloud.sendDuelMessage({ type: 'hello', name: currentCloudUser.displayName });
+      }
+      startStage(2, 'duel', false, {
+        roomCode: info.roomCode,
+        role: info.role,
+        opponentName: info.opponentName || 'Friend'
+      });
+    }
+
+    function setArenaTab(tab) {
+      activeArenaTab = tab;
+      const idx = tab === 'ghost' ? 0 : (tab === 'board' ? 1 : 2);
+      if (el.arenaTabThumb) el.arenaTabThumb.style.transform = `translateX(${idx * 100}%)`;
+      el.tabArenaGhost?.classList.toggle('active', tab === 'ghost');
+      el.tabArenaBoard?.classList.toggle('active', tab === 'board');
+      el.tabArenaDuel?.classList.toggle('active', tab === 'duel');
+      el.tabArenaGhost?.setAttribute('aria-selected', String(tab === 'ghost'));
+      el.tabArenaBoard?.setAttribute('aria-selected', String(tab === 'board'));
+      el.tabArenaDuel?.setAttribute('aria-selected', String(tab === 'duel'));
+      el.panelArenaGhost?.classList.toggle('hidden', tab !== 'ghost');
+      el.panelArenaBoard?.classList.toggle('hidden', tab !== 'board');
+      el.panelArenaDuel?.classList.toggle('hidden', tab !== 'duel');
+      if (tab === 'ghost') loadGhostArmies();
+      else if (tab === 'board') loadLeaderboard();
+      else syncAccountUi();
+    }
+
+    function openArena(defaultTab = 'ghost', fromResult = false) {
+      stopHoldSpawn(); clearPilotInputs(); sfx.tap();
+      returnToResultModal = fromResult;
+      if (!game.titleDemo && !game.over) game.paused = true;
+      syncAccountUi();
+      setArenaTab(defaultTab);
+      el.arenaModal.classList.add('open');
+    }
 
     const keysDown = {};
     let lastMouseAimAt = 0;
@@ -9524,13 +10742,15 @@
         ? game.stageIdx
         : Math.min(save.unlockedStage, STAGES.length - 1);
       if (el.menuFooterActions) el.menuFooterActions.classList.toggle('hidden', game.titleDemo || game.over);
+      syncAccountUi();
       setMenuTab(defaultTab); renderStageList(); updateHudStatic();
       el.menuModal.classList.add('open');
     }
     function closeModals() {
       el.workshopModal.classList.remove('open');
       el.menuModal.classList.remove('open');
-      // Fixed Dead-End Bug: returning from Result → Workshop reopens Result sheet cleanly!
+      el.arenaModal?.classList.remove('open');
+      // Fixed Dead-End Bug: returning from Result → Workshop/Arena reopens Result sheet cleanly!
       if (game.over && returnToResultModal) {
         returnToResultModal = false;
         el.resultModal.classList.add('open');
@@ -9542,6 +10762,7 @@
 
     // Authentic iOS Swipe-Down-to-Dismiss on Mobile Sheets
     function attachSheetSwipe(sheetEl) {
+      if (!sheetEl) return;
       let startY = 0, curY = 0, active = false;
       sheetEl.querySelectorAll('.sheet-drag-handle').forEach(handle => {
         handle.addEventListener('pointerdown', (e) => {
@@ -9567,6 +10788,7 @@
     }
     attachSheetSwipe(el.workshopSheet);
     attachSheetSwipe(el.menuSheet);
+    attachSheetSwipe(el.arenaSheet);
 
     // =========================================================================
     // 13. INPUT HANDLERS (2.5D 360° JOYSTICK, PINCH-ZOOM, WHEEL, HOTKEYS)
@@ -9877,6 +11099,10 @@
     });
     el.btnSpeed.addEventListener('click', () => {
       sfx.unlock(); sfx.tap();
+      if (game.mode === 'duel') {
+        showIslandAlert('1V1 DUEL LOCKED TO 1× SPEED', '#34d368', 1.4);
+        return;
+      }
       game.speedMult = game.speedMult === 1 ? 2 : 1;
       showIslandAlert(game.speedMult === 2 ? '2× BATTLE SPEED' : '1× NORMAL SPEED', '#ffd60a', 1.2);
     });
@@ -9906,17 +11132,206 @@
     document.getElementById('btnMenu').addEventListener('click', () => { sfx.unlock(); openMenu('sieges'); });
     document.getElementById('closeWorkshop').addEventListener('click', () => { sfx.tap(); closeModals(); });
     document.getElementById('closeMenu').addEventListener('click', () => { sfx.tap(); closeModals(); });
+    document.getElementById('closeArena')?.addEventListener('click', () => { sfx.tap(); closeModals(); });
     document.getElementById('btnResumeBattle').addEventListener('click', () => { sfx.tap(); closeModals(); });
-    document.getElementById('btnRestartStage').addEventListener('click', () => { sfx.tap(); closeModals(); el.titleOverlay.classList.add('hidden'); startStage(game.stageIdx, game.mode, false); });
+    document.getElementById('btnRestartStage').addEventListener('click', () => {
+      sfx.tap(); closeModals(); el.titleOverlay.classList.add('hidden');
+      if (game.mode === 'duel') {
+        if (window.SnowbrawlCloud) window.SnowbrawlCloud.closeDuelRoom();
+        openArena('duel');
+        return;
+      }
+      startStage(game.stageIdx, game.mode, false, game.mode === 'daily' ? { daily: getDailySiegeConfig() } : (game.mode === 'ghost' ? { ghost: game.ghostOpponent } : {}));
+    });
 
-    [el.workshopModal, el.menuModal].forEach(modal => modal.addEventListener('click', (e) => { if (e.target === modal) closeModals(); }));
+    [el.workshopModal, el.menuModal, el.arenaModal].filter(Boolean).forEach(modal => modal.addEventListener('click', (e) => { if (e.target === modal) closeModals(); }));
     document.getElementById('btnResultWorkshop').addEventListener('click', () => { el.resultModal.classList.remove('open'); openWorkshop(true); });
-    document.getElementById('btnResultReplay').addEventListener('click', () => { returnToResultModal = false; closeModals(); startStage(game.stageIdx, game.mode, false); });
+    document.getElementById('btnResultArena')?.addEventListener('click', () => { el.resultModal.classList.remove('open'); openArena('ghost', true); });
+    document.getElementById('btnResultReplay').addEventListener('click', () => {
+      returnToResultModal = false; closeModals();
+      if (game.mode === 'duel') {
+        if (window.SnowbrawlCloud) window.SnowbrawlCloud.closeDuelRoom();
+        openArena('duel');
+        return;
+      }
+      startStage(game.stageIdx, game.mode, false, game.mode === 'daily' ? { daily: getDailySiegeConfig() } : (game.mode === 'ghost' ? { ghost: game.ghostOpponent } : {}));
+    });
 
+    // Result Sheet Cloud Save / Publish to Arena CTA
+    el.btnResultCloudAction?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!currentCloudUser) {
+        el.resultCloudActionLabel.textContent = 'Signing in...';
+        const u = await handleGoogleSignIn('result');
+        if (!u) { refreshResultCloudButton(); return; }
+        await window.SnowbrawlCloud?.saveCloudSave(save, false);
+        if (lastCompletedRun && (lastCompletedRun.won || lastCompletedRun.mode === 'endless' || lastCompletedRun.mode === 'daily')) {
+          const ok = await publishRunToCloud(lastCompletedRun);
+          if (ok) {
+            el.resultCloudActionLabel.textContent = 'Saved & Published to Polar Arena ✓';
+            el.btnResultCloudAction.disabled = true;
+            return;
+          }
+        }
+        refreshResultCloudButton();
+      } else if (lastCompletedRun) {
+        el.resultCloudActionLabel.textContent = 'Publishing...';
+        el.btnResultCloudAction.disabled = true;
+        const ok = await publishRunToCloud(lastCompletedRun);
+        el.resultCloudActionLabel.textContent = ok ? 'Published to Polar Arena ✓' : 'Publish Failed — Retry';
+        if (!ok) el.btnResultCloudAction.disabled = false;
+      }
+    });
+
+    // Title Screen & Settings Account / Arena Triggers
     document.getElementById('btnStartCampaign').addEventListener('click', () => { sfx.unlock(); sfx.popOff(); el.titleOverlay.classList.add('hidden'); canvas.style.cursor = 'crosshair'; startStage(Math.min(save.unlockedStage, STAGES.length - 1), 'campaign', false); });
     document.getElementById('btnStartEndless').addEventListener('click', () => { sfx.unlock(); sfx.popOff(); el.titleOverlay.classList.add('hidden'); canvas.style.cursor = 'crosshair'; startStage(0, 'endless', false); });
     document.getElementById('btnTitleUpgrades').addEventListener('click', () => { sfx.unlock(); openWorkshop(false); });
     document.getElementById('btnTitleStages').addEventListener('click', () => { sfx.unlock(); openMenu('sieges'); });
+    el.btnTitleArena?.addEventListener('click', () => { sfx.unlock(); openArena('ghost', false); });
+    el.btnSettingsArena?.addEventListener('click', () => { sfx.tap(); el.menuModal.classList.remove('open'); openArena('ghost', false); });
+
+    const toggleCloudAuth = async () => {
+      sfx.unlock(); sfx.tap();
+      if (!window.SnowbrawlCloud) return;
+      if (currentCloudUser) {
+        await window.SnowbrawlCloud.signOutUser();
+      } else {
+        await handleGoogleSignIn('arena');
+      }
+    };
+    el.btnTitleAccount?.addEventListener('click', async () => {
+      sfx.unlock(); sfx.tap();
+      if (currentCloudUser) { openArena('ghost', false); }
+      else {
+        const u = await handleGoogleSignIn('arena');
+        if (!u) openArena('ghost', false);
+      }
+    });
+    el.btnArenaAuthAction?.addEventListener('click', toggleCloudAuth);
+    el.btnSettingsAuth?.addEventListener('click', toggleCloudAuth);
+    el.btnDuelSignIn?.addEventListener('click', async () => { sfx.tap(); await handleGoogleSignIn('arena'); });
+
+    // Arena Tabs, Daily Siege, Ghost Publish & Leaderboard Controls
+    el.tabArenaGhost?.addEventListener('click', () => { sfx.tap(); setArenaTab('ghost'); });
+    el.tabArenaBoard?.addEventListener('click', () => { sfx.tap(); setArenaTab('board'); });
+    el.tabArenaDuel?.addEventListener('click', () => { sfx.tap(); setArenaTab('duel'); });
+
+    el.btnPlayDailySiege?.addEventListener('click', () => {
+      sfx.unlock(); sfx.popOff();
+      const daily = getDailySiegeConfig();
+      closeModals();
+      el.titleOverlay.classList.add('hidden');
+      canvas.style.cursor = 'crosshair';
+      startStage(daily.stageIdx, 'daily', false, { daily });
+    });
+
+    el.btnPublishLastGhost?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!lastCompletedRun) return;
+      el.btnPublishLastGhost.disabled = true;
+      el.btnPublishLastGhost.textContent = 'Publishing...';
+      const ok = await publishRunToCloud({ ...lastCompletedRun, mode: 'ghost' });
+      el.btnPublishLastGhost.textContent = ok ? 'Published ✓' : 'Publish Build';
+      el.btnPublishLastGhost.disabled = false;
+      if (ok) loadGhostArmies();
+    });
+    el.btnRefreshGhosts?.addEventListener('click', () => { sfx.tap(); loadGhostArmies(); });
+
+    const setBoardMode = (mode) => {
+      activeBoardMode = mode;
+      if (el.btnBoardEndless && el.btnBoardDaily) {
+        el.btnBoardEndless.style.background = mode === 'endless' ? 'rgba(122, 230, 255, 0.22)' : 'transparent';
+        el.btnBoardEndless.style.color = mode === 'endless' ? '#ffffff' : 'rgba(255,255,255,0.65)';
+        el.btnBoardDaily.style.background = mode === 'daily' ? 'rgba(122, 230, 255, 0.22)' : 'transparent';
+        el.btnBoardDaily.style.color = mode === 'daily' ? '#ffffff' : 'rgba(255,255,255,0.65)';
+      }
+      loadLeaderboard();
+    };
+    el.btnBoardEndless?.addEventListener('click', () => { sfx.tap(); setBoardMode('endless'); });
+    el.btnBoardDaily?.addEventListener('click', () => { sfx.tap(); setBoardMode('daily'); });
+    el.btnRefreshBoard?.addEventListener('click', () => { sfx.tap(); loadLeaderboard(); });
+
+    // Live 1v1 Friend Duel Room Controls (WebRTC P2P)
+    let hostedDuelCode = null;
+    el.btnCreateDuelRoom?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!window.SnowbrawlCloud) return;
+      el.btnCreateDuelRoom.disabled = true;
+      el.duelHostBox?.classList.remove('hidden');
+      if (el.duelStatusText) el.duelStatusText.textContent = 'Creating duel room...';
+      try {
+        const res = await window.SnowbrawlCloud.createDuelRoom({
+          onStatus: (msg) => { if (el.duelStatusText) el.duelStatusText.textContent = msg; },
+          onMessage: handleIncomingDuelMessage,
+          onOpen: (info) => launchLiveDuelMatch(info),
+          onClose: () => {
+            if (game.mode === 'duel' && !game.over && !game.collapsing) {
+              showIslandAlert('RIVAL DISCONNECTED', '#ff9f0a', 2.4);
+            }
+          }
+        });
+        if (res && res.roomCode) {
+          hostedDuelCode = res.roomCode;
+          if (el.duelRoomCodeText) el.duelRoomCodeText.textContent = res.roomCode;
+        }
+      } catch (err) {
+        if (el.duelStatusText) el.duelStatusText.textContent = err && err.message ? err.message : 'Could not create room.';
+        if (err && err.needsBrowserTab) showAuthBrowserFallback('arena');
+      } finally {
+        el.btnCreateDuelRoom.disabled = false;
+      }
+    });
+
+    el.btnCopyDuelLink?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!hostedDuelCode) return;
+      const inviteUrl = new URL(window.location.href);
+      inviteUrl.searchParams.set('duel', hostedDuelCode);
+      try {
+        await navigator.clipboard.writeText(inviteUrl.toString());
+        el.btnCopyDuelLink.textContent = 'Invite Link Copied ✓';
+        setTimeout(() => { if (el.btnCopyDuelLink) el.btnCopyDuelLink.textContent = 'Copy Invite Link'; }, 2000);
+      } catch (_) {
+        if (el.duelStatusText) el.duelStatusText.textContent = `Share code ${hostedDuelCode} with your friend!`;
+      }
+    });
+
+    el.btnCancelDuelRoom?.addEventListener('click', async () => {
+      sfx.tap();
+      hostedDuelCode = null;
+      el.duelHostBox?.classList.add('hidden');
+      await window.SnowbrawlCloud?.closeDuelRoom();
+    });
+
+    el.btnJoinDuelRoom?.addEventListener('click', async () => {
+      sfx.tap();
+      if (!window.SnowbrawlCloud) return;
+      const rawCode = (el.inputDuelCode?.value || '').trim().toUpperCase();
+      if (el.duelJoinStatus) {
+        el.duelJoinStatus.classList.remove('hidden');
+        el.duelJoinStatus.textContent = `Connecting to room ${rawCode || '...'}...`;
+      }
+      el.btnJoinDuelRoom.disabled = true;
+      try {
+        await window.SnowbrawlCloud.joinDuelRoom(rawCode, {
+          onStatus: (msg) => { if (el.duelJoinStatus) el.duelJoinStatus.textContent = msg; },
+          onMessage: handleIncomingDuelMessage,
+          onOpen: (info) => launchLiveDuelMatch(info),
+          onClose: () => {
+            if (game.mode === 'duel' && !game.over && !game.collapsing) {
+              showIslandAlert('HOST DISCONNECTED', '#ff9f0a', 2.4);
+            }
+          }
+        });
+      } catch (err) {
+        if (el.duelJoinStatus) el.duelJoinStatus.textContent = err && err.message ? err.message : 'Unable to join room.';
+        if (err && err.needsBrowserTab) showAuthBrowserFallback('arena');
+      } finally {
+        el.btnJoinDuelRoom.disabled = false;
+      }
+    });
+
     if (el.btnTitleAudio) {
       el.btnTitleAudio.addEventListener('click', () => {
         sfx.unlock();
@@ -9940,9 +11355,56 @@
     });
     el.toggleShake.addEventListener('click', () => { save.prefs.shake = !save.prefs.shake; persistSave(); updateHudStatic(); sfx.tap(); });
 
+    // Bind Cloud Auth Observer (works whether cloud-client.js loaded before or after inline script)
+    let cloudBound = false;
+    function bindCloudClient(cloudApi) {
+      if (cloudBound || !cloudApi) return;
+      cloudBound = true;
+      cloudApi.onAuthChange(async (user) => {
+        currentCloudUser = user;
+        syncAccountUi();
+        if (user) {
+          try {
+            const remote = await cloudApi.loadCloudSave();
+            if (remote) {
+              mergeCloudSave(remote);
+              sfx.syncMute();
+              invalidateGfxCache();
+            }
+            // Push merged state back so first-time sign-in captures any pre-auth session progress
+            await cloudApi.saveCloudSave(save, false);
+          } catch (err) {
+            console.warn('Initial cloud load error:', err);
+          }
+          updateHudStatic();
+          if (el.workshopModal.classList.contains('open')) renderWorkshopModal();
+          if (el.arenaModal?.classList.contains('open')) {
+            if (activeArenaTab === 'ghost') loadGhostArmies();
+            else if (activeArenaTab === 'board') loadLeaderboard();
+          }
+        }
+      });
+
+      // Auto-open 1v1 Duel tab if launched via ?duel=XXXXXX friend invite link
+      const params = new URLSearchParams(window.location.search);
+      const duelParam = (params.get('duel') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      if (duelParam.length === 6 && !duelJoinCodePending) {
+        duelJoinCodePending = duelParam;
+        if (el.inputDuelCode) el.inputDuelCode.value = duelParam;
+        setTimeout(() => openArena('duel', false), 350);
+      }
+    }
+    if (window.SnowbrawlCloud) bindCloudClient(window.SnowbrawlCloud);
+    window.addEventListener('snowbrawl-cloud-ready', (e) => bindCloudClient(e.detail || window.SnowbrawlCloud));
+
     window.addEventListener('keydown', (e) => {
       sfx.unlock();
       const k = e.key.toLowerCase();
+      const inInput = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+      if (inInput) {
+        if (k === 'escape') { e.target.blur(); closeModals(); }
+        return;
+      }
       if (k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright') {
         if (!game.titleDemo && !game.paused && !game.over) e.preventDefault();
       }
@@ -9963,13 +11425,13 @@
       if (e.repeat) return;
       keysDown[k] = true;
       if (k === 'escape') {
-        if (el.workshopModal.classList.contains('open') || el.menuModal.classList.contains('open')) closeModals();
+        if (el.workshopModal.classList.contains('open') || el.menuModal.classList.contains('open') || el.arenaModal?.classList.contains('open')) closeModals();
         else if (game.controlledId !== null) releaseHeroControl(false);
         else if (!game.titleDemo && !game.over) openMenu('sieges');
         return;
       }
       if (k === 'p') {
-        if (el.workshopModal.classList.contains('open') || el.menuModal.classList.contains('open')) closeModals();
+        if (el.workshopModal.classList.contains('open') || el.menuModal.classList.contains('open') || el.arenaModal?.classList.contains('open')) closeModals();
         else if (!game.titleDemo && !game.over) openMenu('sieges');
         return;
       }
@@ -9994,7 +11456,10 @@
       else if (k === '+' || k === '=') { setTargetZoom(game.targetZoomMult + 0.22, null, false); sfx.tap(); }
       else if (k === '-' || k === '_') { setTargetZoom(game.targetZoomMult - 0.22, null, false); sfx.tap(); }
       else if (k === '0') { setTargetZoom(1.0, null, true); sfx.tap(); }
-      else if (k === 's') { game.speedMult = game.speedMult === 1 ? 2 : 1; sfx.tap(); showIslandAlert(game.speedMult === 2 ? '2× BATTLE SPEED' : '1× NORMAL SPEED', '#ffd60a', 1.2); }
+      else if (k === 's') {
+        if (game.mode === 'duel') return;
+        game.speedMult = game.speedMult === 1 ? 2 : 1; sfx.tap(); showIslandAlert(game.speedMult === 2 ? '2× BATTLE SPEED' : '1× NORMAL SPEED', '#ffd60a', 1.2);
+      }
       else if (k === 'r') rushWaveEarly();
     });
     window.addEventListener('keyup', (e) => { keysDown[e.key.toLowerCase()] = false; });
@@ -10069,6 +11534,7 @@
     initSnowLayers();
     resize();
     startStage(0, 'campaign', true);
+    syncAccountUi();
     updateHudStatic();
     requestAnimationFrame(loop);
   })();
