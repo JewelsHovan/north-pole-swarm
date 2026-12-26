@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>North Pole Swarm — Christmas Stickman Wars</title>
-  <meta name="description" content="Modern iOS Liquid Glass Christmas Stickman Wars swarm battle game with hit-stop combat juice, Boss shockwaves, Workshop Forge, Supply Gift Crates, and cross-device ergonomics." />
+  <title>Snowbrawl — Christmas Stickman Siege</title>
+  <meta name="description" content="Snowbrawl — 2.5D Christmas Stickman Siege strategy game with direct 1-unit hero control, hand-painted North Pole war map, Santa's Workshop Forge, and cross-device controls." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff3b30'/%3E%3Ccircle cx='32' cy='22' r='8' fill='%23fff'/%3E%3Cpath d='M32 30v15m0 0-9 11m9-11 9 11m-9-11-11 4m11-4 13-6' stroke='%23fff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -898,133 +898,285 @@
     }
 
     /* ===================================================================== */
-    /* HERALDIC POLAR TITLE CREST & MODERN DISPLAY TYPOGRAPHY                */
+    /* SNOWBRAWL · R2-01 ARCTIC VANGUARD LEFT-RAIL CINEMATIC TITLE SCREEN    */
     /* ===================================================================== */
-    @keyframes polarSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    @keyframes vanguardSheen {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      34%, 100% { transform: translateX(270%) skewX(-22deg); }
     }
-    @keyframes crestFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
+    .vanguard-overlay {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      background: linear-gradient(
+        90deg,
+        rgba(5, 11, 23, 0.94) 0%,
+        rgba(5, 11, 23, 0.78) 28%,
+        rgba(5, 11, 23, 0.24) 50%,
+        rgba(5, 11, 23, 0.03) 72%,
+        rgba(5, 11, 23, 0) 100%
+      );
     }
-    .hero-lockup {
+    #titleOverlay.hidden {
+      display: none !important;
+    }
+    .vanguard-rail {
+      width: min(410px, 44vw);
+      min-width: 320px;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
+      justify-content: space-between;
+      padding: max(32px, env(safe-area-inset-top, 24px)) 24px max(28px, env(safe-area-inset-bottom, 20px)) max(40px, calc(env(safe-area-inset-left, 0px) + 36px));
+    }
+    .vanguard-brand {
+      display: flex;
+      flex-direction: column;
       gap: 6px;
     }
-    .hero-crest-stage {
-      position: relative;
-      width: 78px;
-      height: 78px;
-      display: flex;
+    .vanguard-kicker {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      animation: crestFloat 4.8s ease-in-out infinite;
-    }
-    #titleOverlay.hidden .hero-crest-stage,
-    #titleOverlay.hidden .hero-compass-ring {
-      animation: none;
-    }
-    .hero-compass-ring {
-      position: absolute;
-      inset: -4px;
-      animation: polarSpin 48s linear infinite;
-      pointer-events: none;
-      opacity: 0.78;
-    }
-    .hero-crest-medallion {
-      position: relative;
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background:
-        radial-gradient(circle at 32% 24%, rgba(255, 118, 104, 0.92) 0%, rgba(196, 28, 38, 0.96) 46%, rgba(18, 34, 58, 0.98) 100%);
-      border: 1.5px solid rgba(255, 220, 120, 0.68);
-      box-shadow:
-        0 14px 34px rgba(4, 10, 24, 0.62),
-        0 0 0 4px rgba(10, 20, 38, 0.55),
-        inset 0 2px 3px rgba(255, 244, 210, 0.45),
-        inset 0 -4px 10px rgba(6, 12, 26, 0.55);
-    }
-    .hero-kicker-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 2px;
-    }
-    .hero-kicker-rule {
-      width: 34px;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(255, 214, 10, 0) 0%, rgba(255, 214, 10, 0.72) 100%);
-    }
-    .hero-kicker-rule.right {
-      background: linear-gradient(90deg, rgba(255, 214, 10, 0.72) 0%, rgba(255, 214, 10, 0) 100%);
-    }
-    .hero-kicker-text {
+      gap: 8px;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #f6d365;
-      text-shadow: 0 2px 10px rgba(4, 10, 24, 0.8);
+      color: #f4d06f;
+      text-shadow: 0 2px 10px rgba(4, 10, 24, 0.85);
     }
-    .hero-title-main {
+    .vanguard-title {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vanguard-title-main {
       font-family: "Bricolage Grotesque", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
       font-weight: 800;
-      font-size: clamp(2rem, 4.8vw, 3.3rem);
-      line-height: 1.02;
-      letter-spacing: -0.03em;
-      color: #f8fbff;
-      margin: 0;
+      font-size: clamp(3rem, 5.4vw, 4.25rem);
+      line-height: 0.90;
+      letter-spacing: -0.035em;
+      color: #ffffff;
       text-shadow:
-        0 2px 0 rgba(9, 18, 34, 0.88),
-        0 12px 30px rgba(3, 8, 20, 0.72);
+        0 3px 0 rgba(7, 15, 30, 0.85),
+        0 14px 32px rgba(3, 8, 20, 0.72);
     }
-    .hero-ornament-line {
+    .vanguard-title-sub-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: min(300px, 72vw);
-      margin-top: 1px;
+      gap: 14px;
+      padding-top: 2px;
     }
-    .hero-ornament-line::before,
-    .hero-ornament-line::after {
-      content: "";
+    .vanguard-title-sub {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+      font-weight: 500;
+      font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+      line-height: 1;
+      letter-spacing: 0.34em;
+      color: #7dd3fc;
+      text-shadow: 0 4px 18px rgba(5, 16, 36, 0.75);
+    }
+    .vanguard-title-rule {
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(226, 240, 255, 0.36), transparent);
+      background: linear-gradient(90deg, rgba(125, 211, 252, 0.56) 0%, rgba(125, 211, 252, 0) 100%);
     }
-    .hero-progress-strip {
+    .vanguard-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: auto 0;
+      width: 100%;
+    }
+    .vanguard-mobile-frontier {
+      display: none;
+    }
+    .vanguard-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 16px 12px 18px;
+      border: 0;
+      border-left: 3px solid transparent;
+      border-radius: 0 12px 12px 0;
+      background: transparent;
+      color: rgba(235, 245, 255, 0.86);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, padding-left 0.16s ease;
+    }
+    .vanguard-row:hover {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%);
+      border-left-color: #fde68a;
+      color: #ffffff;
+      padding-left: 22px;
+    }
+    .vanguard-row-primary {
+      overflow: hidden;
+      padding: 14px 18px;
+      border-left: 4px solid #ff5c4d;
+      background: linear-gradient(90deg, rgba(225, 42, 42, 0.60) 0%, rgba(210, 32, 38, 0.18) 84%, rgba(210, 32, 38, 0.02) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 220, 0.18);
+      color: #ffffff;
+    }
+    .vanguard-row-primary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      animation: vanguardSheen 4.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    #titleOverlay.hidden .vanguard-row-primary::after {
+      animation: none;
+    }
+    .vanguard-row-primary:hover {
+      background: linear-gradient(90deg, rgba(239, 58, 52, 0.78) 0%, rgba(220, 38, 38, 0.26) 88%, rgba(220, 38, 38, 0.04) 100%);
+      border-left-color: #ffd60a;
+      padding-left: 22px;
+    }
+    .vanguard-play-arrow {
+      color: #ffd60a;
+      transition: transform 0.16s ease;
+    }
+    .vanguard-row-primary:hover .vanguard-play-arrow {
+      transform: translateX(3px);
+    }
+    .vanguard-footer {
+      padding-top: 8px;
+    }
+    .vanguard-top-pills {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: max(22px, env(safe-area-inset-top, 16px)) max(26px, calc(env(safe-area-inset-right, 0px) + 20px)) 0 0;
+    }
+    .vanguard-pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 2px;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: rgba(226, 240, 255, 0.84);
-      text-shadow: 0 2px 8px rgba(4, 10, 24, 0.75);
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(236, 246, 255, 0.92);
+      background: rgba(7, 16, 32, 0.64);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      white-space: nowrap;
     }
-    .hero-launch-btn {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(180deg, #ee463e 0%, #c41e26 100%);
-      border: 1px solid rgba(255, 224, 155, 0.36);
-      box-shadow:
-        0 14px 32px rgba(190, 22, 32, 0.42),
-        inset 0 1px 0 rgba(255, 240, 210, 0.44),
-        inset 0 -2px 6px rgba(70, 6, 12, 0.38);
+    .vanguard-pill-gold {
+      border-color: rgba(253, 230, 138, 0.36);
+      color: #fde68a;
     }
-    .hero-launch-btn:hover {
-      filter: brightness(1.06);
+    .vanguard-pill-btn {
+      width: 34px;
+      padding: 0;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .vanguard-pill-btn:hover {
+      background: rgba(20, 38, 68, 0.78);
+      border-color: rgba(253, 230, 138, 0.45);
+    }
+
+    /* Portrait Mobile / Narrow Tablet Adaptation */
+    @media (max-width: 767px) and (min-height: 500px), (orientation: portrait) and (max-width: 900px) {
+      .vanguard-overlay {
+        flex-direction: column;
+        background: linear-gradient(
+          180deg,
+          rgba(5, 11, 23, 0.84) 0%,
+          rgba(5, 11, 23, 0.14) 30%,
+          rgba(5, 11, 23, 0.08) 52%,
+          rgba(5, 11, 23, 0.94) 80%,
+          rgba(5, 11, 23, 0.98) 100%
+        );
+      }
+      .vanguard-rail {
+        width: 100%;
+        min-width: 0;
+        padding: max(20px, calc(env(safe-area-inset-top, 12px) + 8px)) 20px max(22px, calc(env(safe-area-inset-bottom, 12px) + 10px)) 20px;
+      }
+      .vanguard-brand {
+        padding-right: 48px;
+      }
+      .vanguard-kicker {
+        font-size: 10px;
+        letter-spacing: 0.17em;
+      }
+      .vanguard-pill-gold {
+        display: none;
+      }
+      .vanguard-title-main {
+        font-size: clamp(2.65rem, 12vw, 3.4rem);
+      }
+      .vanguard-title-sub {
+        font-size: clamp(1.25rem, 5.8vw, 1.65rem);
+        letter-spacing: 0.30em;
+      }
+      .vanguard-nav {
+        margin: auto 0 0 0;
+        gap: 6px;
+      }
+      .vanguard-mobile-frontier {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 10px;
+        margin-bottom: 4px;
+        border-radius: 8px;
+        background: rgba(5, 11, 23, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #f4f9ff;
+      }
+      .vanguard-row {
+        padding: 11px 14px 11px 16px;
+        background: rgba(7, 16, 32, 0.44);
+      }
+      .vanguard-row-primary {
+        padding: 13px 16px;
+        background: linear-gradient(90deg, rgba(225, 42, 42, 0.72) 0%, rgba(210, 32, 38, 0.24) 90%, rgba(210, 32, 38, 0.08) 100%);
+      }
+      .vanguard-footer {
+        padding-top: 10px;
+        text-align: center;
+      }
+      .vanguard-top-pills {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding: max(20px, calc(env(safe-area-inset-top, 12px) + 8px)) 16px 0 0;
+      }
+    }
+
+    /* Ultra-Compact Landscape Phones (e.g., iPhone rotated 844x390) */
+    @media (min-width: 600px) and (max-height: 499px) {
+      .vanguard-rail {
+        width: min(350px, 46vw);
+        min-width: 280px;
+        padding: 14px 16px 12px max(24px, env(safe-area-inset-left, 20px));
+      }
+      .vanguard-title-main { font-size: 2.25rem; }
+      .vanguard-title-sub { font-size: 1.05rem; letter-spacing: 0.28em; }
+      .vanguard-row { padding: 8px 12px 8px 14px; }
+      .vanguard-row-primary { padding: 10px 14px; }
+      .vanguard-footer { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vanguard-row-primary::after { animation: none; }
     }
 
     /* ===================================================================== */
@@ -2106,107 +2258,94 @@
   </footer>
 
   <!-- ======================================================================= -->
-  <!-- UNBLURRED CINEMATIC LAUNCH SCREEN (HERALDIC POLAR CREST & DISPLAY TYPE) -->
+  <!-- SNOWBRAWL · R2-01 ARCTIC VANGUARD LEFT-RAIL CINEMATIC TITLE SCREEN      -->
   <!-- ======================================================================= -->
-  <div id="titleOverlay" class="fixed inset-0 z-30 flex flex-col justify-between pointer-events-none safe-top safe-bottom px-4 sm:px-6 transition-opacity duration-300" style="background: linear-gradient(180deg, rgba(5,11,22,0.72) 0%, rgba(5,11,22,0.10) 38%, rgba(5,11,22,0.06) 64%, rgba(5,11,22,0.82) 100%);">
-
-    <div class="w-full max-w-[660px] mx-auto pt-3 sm:pt-7 flex flex-col items-center pointer-events-auto">
-      <div class="hero-lockup">
-        <!-- Bespoke Animated Polar Astrolabe & Stickman Champion Crest -->
-        <div class="hero-crest-stage" aria-hidden="true">
-          <svg class="hero-compass-ring" viewBox="0 0 88 88" fill="none">
-            <circle cx="44" cy="44" r="41" stroke="rgba(255,214,10,0.34)" stroke-width="1" stroke-dasharray="3 4"/>
-            <circle cx="44" cy="44" r="36.5" stroke="rgba(210,236,255,0.22)" stroke-width="0.8"/>
-            <polygon points="44,1 46.6,7.5 44,10.5 41.4,7.5" fill="#ffd60a"/>
-            <polygon points="44,87 46.6,80.5 44,77.5 41.4,80.5" fill="rgba(255,214,10,0.68)"/>
-            <polygon points="1,44 7.5,41.4 10.5,44 7.5,46.6" fill="rgba(210,236,255,0.68)"/>
-            <polygon points="87,44 80.5,41.4 77.5,44 80.5,46.6" fill="rgba(210,236,255,0.68)"/>
-            <circle cx="15" cy="15" r="1.4" fill="rgba(255,214,10,0.58)"/>
-            <circle cx="73" cy="15" r="1.4" fill="rgba(255,214,10,0.58)"/>
-            <circle cx="15" cy="73" r="1.4" fill="rgba(255,214,10,0.58)"/>
-            <circle cx="73" cy="73" r="1.4" fill="rgba(255,214,10,0.58)"/>
+  <div id="titleOverlay" class="vanguard-overlay fixed inset-0 z-30 pointer-events-none safe-top safe-bottom transition-opacity duration-300">
+    <div class="vanguard-rail pointer-events-auto">
+      <!-- Top Lockup: North Star Kicker + Split-Weight SNOW / BRAWL Wordmark -->
+      <div class="vanguard-brand">
+        <div class="vanguard-kicker">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="#f4d06f" aria-hidden="true">
+            <polygon points="8,1 10,6 15,8 10,10 8,15 6,10 1,8 6,6"/>
           </svg>
-          <div class="hero-crest-medallion">
-            <svg class="w-11 h-11 sm:w-12 sm:h-12" viewBox="0 0 64 64" fill="none">
-              <!-- Subtle Alpine Peaks & North Star Backdrop inside Crest -->
-              <path d="M8 50 L21 35 L31 44 L44 31 L56 50 Z" fill="rgba(7,16,32,0.44)"/>
-              <polygon points="32,6 34.2,12 40.5,14 34.2,16 32,22 29.8,16 23.5,14 29.8,12" fill="rgba(255,224,120,0.34)"/>
-              <!-- Charging Santa-Hat Stickman Champion -->
-              <circle cx="30" cy="23" r="6.2" fill="#ffffff"/>
-              <path d="M22.5 20.5 C24.5 12, 36.5 11, 41.5 17 L37.8 20.5 Z" fill="#ff3b30" stroke="#ffffff" stroke-width="1.3"/>
-              <circle cx="42.5" cy="17" r="2.5" fill="#ffffff"/>
-              <rect x="22.5" y="19" width="15" height="3.2" rx="1.6" fill="#ffffff"/>
-              <!-- Flowing Holiday Scarf -->
-              <path d="M28 29 Q19 30 14 35" stroke="#ffd60a" stroke-width="2.6" stroke-linecap="round"/>
-              <!-- Dynamic Stickman Body & Crossed Candy-Cane Halberd -->
-              <path d="M30 29.5 L28.5 42.5 M28.5 42.5 L20.5 53.5 M28.5 42.5 L38 52.5 M29.5 33 L19.5 37.5 M30 33 L42.5 28" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M39.5 34.5 L51 17.5 C53 14.5, 48.5 12.2, 46.5 15" stroke="#ffd60a" stroke-width="3.2" stroke-linecap="round"/>
-              <path d="M40.5 33 L49.5 19.5" stroke="#ff3b30" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round"/>
-            </svg>
-          </div>
+          <span>Christmas Stickman Siege</span>
+        </div>
+        <h1 class="vanguard-title">
+          <span class="vanguard-title-main">SNOW</span>
+          <span class="vanguard-title-sub-row">
+            <span class="vanguard-title-sub">BRAWL</span>
+            <span class="vanguard-title-rule" aria-hidden="true"></span>
+          </span>
+        </h1>
+      </div>
+
+      <!-- Command Navigation Rail -->
+      <nav class="vanguard-nav" aria-label="Main Menu">
+        <div class="vanguard-mobile-frontier">
+          <span id="titleMobileFrontier">Frontier · Frost Outskirts</span>
+          <span id="titleProgressText" class="tabular" style="color:#fde68a;">0 / 15 ★</span>
         </div>
 
-        <div class="flex flex-col items-center">
-          <div class="hero-kicker-row">
-            <span class="hero-kicker-rule" aria-hidden="true"></span>
-            <span class="hero-kicker-text">Christmas Stickman Wars</span>
-            <span class="hero-kicker-rule right" aria-hidden="true"></span>
-          </div>
+        <button id="btnStartCampaign" type="button" class="vanguard-row vanguard-row-primary g-btn">
+          <span class="min-w-0">
+            <span class="block font-display font-extrabold text-[15px] sm:text-[16px] tracking-[0.13em] uppercase text-white leading-tight">Play Campaign</span>
+            <span class="block text-xs mt-0.5 font-medium truncate" style="color:rgba(255,232,222,0.86);">
+              <span id="titleStageBadge">Stage 1</span> · <span id="titleStageName">Frost Outskirts</span>
+            </span>
+          </span>
+          <span class="vanguard-play-arrow shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </span>
+        </button>
 
-          <h1 class="hero-title-main">North Pole Swarm</h1>
+        <button id="btnTitleStages" type="button" class="vanguard-row g-btn">
+          <span class="font-display font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase">Campaign War Map</span>
+          <span id="titleCampaignStars" class="text-xs font-semibold tabular shrink-0" style="color:rgba(218,236,255,0.78);">0 / 15 ★</span>
+        </button>
 
-          <div class="hero-ornament-line" aria-hidden="true">
-            <svg class="w-3 h-3 shrink-0" style="color: #ffd60a;" viewBox="0 0 16 16" fill="currentColor">
-              <polygon points="8,1 10,6 15,8 10,10 8,15 6,10 1,8 6,6"/>
-            </svg>
-          </div>
+        <button id="btnTitleUpgrades" type="button" class="vanguard-row g-btn">
+          <span class="flex items-center gap-2 font-display font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase">
+            <span>Santa's Workshop</span>
+            <span id="titleUpgradeDot" class="hidden w-2 h-2 rounded-full shrink-0" style="background:#ffd60a; box-shadow:0 0 8px rgba(255,214,10,0.85);" aria-label="Upgrade available"></span>
+          </span>
+          <span id="titleStars" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md tabular shrink-0" style="background:rgba(253,230,138,0.18); border:1px solid rgba(253,230,138,0.28); color:#fde68a;">40 ★</span>
+        </button>
 
-          <p class="title-hero-sub text-xs sm:text-sm text-white/80 max-w-[440px] leading-snug mt-1.5" style="text-shadow: 0 2px 10px rgba(0,0,0,0.65);">
-            Command 2.5D elf armies, hold the North Star, and unleash <strong class="text-white font-semibold">POP-OFF</strong> parachute swarms.
-          </p>
+        <button id="btnStartEndless" type="button" class="vanguard-row g-btn">
+          <span class="font-display font-bold text-xs sm:text-[13px] tracking-[0.16em] uppercase">Endless Polar Mode</span>
+          <span id="titleEndlessStat" class="text-xs font-bold tabular shrink-0" style="color:#7dd3fc;">∞</span>
+        </button>
+      </nav>
 
-          <div id="titleProgressStrip" class="hero-progress-strip">
-            <span style="color:#ffd60a;">★</span>
-            <span id="titleProgressText">Frontier: Frost Outskirts · 0 / 15 ★</span>
-          </div>
-        </div>
+      <!-- Quiet Bottom Control Legend -->
+      <div class="vanguard-footer">
+        <p class="touch-only text-xs font-medium whitespace-nowrap" style="color:rgba(210,232,252,0.74);">
+          Tap elf to lead · Hold to rapid-train · Pinch zoom
+        </p>
+        <p class="kbd-only items-center gap-2 text-xs font-medium whitespace-nowrap" style="color:rgba(210,232,252,0.72);">
+          <span>[1–6] Train</span>
+          <span style="opacity:0.4;">·</span>
+          <span>[Tab] Lead Hero</span>
+          <span style="opacity:0.4;">·</span>
+          <span>[Space] Pop-Off</span>
+        </p>
       </div>
     </div>
 
-    <div class="w-full max-w-[464px] mx-auto pb-2 sm:pb-5 flex flex-col gap-2.5 pointer-events-auto">
-      <button id="btnStartCampaign" type="button" class="hero-launch-btn g-btn w-full h-14 rounded-[20px] font-bold text-base text-white flex items-center justify-center gap-2.5 px-4 whitespace-nowrap">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-        <span class="font-display tracking-[-0.015em] text-[16px] sm:text-[17px] font-extrabold whitespace-nowrap">Play Siege Campaign</span>
-        <span id="titleStageBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-black/28 border border-white/15 tabular whitespace-nowrap shrink-0">Stage 1</span>
-      </button>
-
-      <div class="grid grid-cols-3 gap-2">
-        <button id="btnStartEndless" type="button" class="liquid-glass g-btn h-11 rounded-2xl font-semibold text-xs sm:text-sm text-white flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" style="color:#7ae6ff;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
-          <span>Endless</span>
-        </button>
-        <button id="btnTitleUpgrades" type="button" class="liquid-glass g-btn h-11 rounded-2xl font-semibold text-xs sm:text-sm text-white flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" style="color:#ffd60a;" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span>Workshop</span>
-          <span id="titleStars" class="tabular text-xs px-1.5 py-0.5 rounded-full bg-white/12">40</span>
-        </button>
-        <button id="btnTitleStages" type="button" class="liquid-glass g-btn h-11 rounded-2xl font-semibold text-xs sm:text-sm text-white flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" style="color:#ffd60a;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" stroke="none"/></svg>
-          <span>War Map</span>
-        </button>
+    <!-- Top-Right Quiet Utility Pills -->
+    <div class="vanguard-top-pills pointer-events-auto">
+      <div class="vanguard-pill vanguard-pill-gold" title="Workshop Stars">
+        <span style="color:#fde68a;">★</span>
+        <span id="titleTopStars" class="tabular">40</span>
       </div>
-
-      <p class="touch-only text-center text-xs text-white/80 font-medium" style="text-shadow: 0 1px 6px rgba(0,0,0,0.6);">
-        Tap any elf to lead · Hold cards to rapid-train · Swipe snow to pan
-      </p>
-      <p class="kbd-only justify-center items-center gap-1.5 text-center text-xs text-white/80 font-medium whitespace-nowrap" style="text-shadow: 0 1px 6px rgba(0,0,0,0.6);">
-        <span>Train</span>
-        <kbd class="whitespace-nowrap px-1.5 py-0.5 rounded bg-black/40 border border-white/15 font-mono text-xs">1–6</kbd>
-        <span>· Lead Hero</span>
-        <kbd class="whitespace-nowrap px-1.5 py-0.5 rounded bg-black/40 border border-white/15 font-mono text-xs">Tab</kbd>
-        <span>· POP OFF</span>
-        <kbd class="whitespace-nowrap px-1.5 py-0.5 rounded bg-black/40 border border-white/15 font-mono text-xs">Space</kbd>
-      </p>
+      <div class="vanguard-pill vanguard-pill-live hidden sm:inline-flex" title="Live battlefield preview">
+        <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:#34d399; box-shadow:0 0 6px rgba(52,211,153,0.8);"></span>
+        <span>Live Skirmish</span>
+      </div>
+      <button id="btnTitleAudio" type="button" class="vanguard-pill vanguard-pill-btn g-btn" title="Mute / Unmute Audio" aria-label="Mute or unmute audio" aria-pressed="false">
+        <svg id="iconTitleAudioOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="iconTitleAudioOff" class="hidden w-3.5 h-3.5 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
     </div>
   </div>
 
@@ -3228,8 +3367,17 @@
       zoomText: document.getElementById('zoomText'),
       titleOverlay: document.getElementById('titleOverlay'),
       titleStageBadge: document.getElementById('titleStageBadge'),
+      titleStageName: document.getElementById('titleStageName'),
+      titleCampaignStars: document.getElementById('titleCampaignStars'),
+      titleMobileFrontier: document.getElementById('titleMobileFrontier'),
       titleProgressText: document.getElementById('titleProgressText'),
       titleStars: document.getElementById('titleStars'),
+      titleTopStars: document.getElementById('titleTopStars'),
+      titleEndlessStat: document.getElementById('titleEndlessStat'),
+      titleUpgradeDot: document.getElementById('titleUpgradeDot'),
+      btnTitleAudio: document.getElementById('btnTitleAudio'),
+      iconTitleAudioOn: document.getElementById('iconTitleAudioOn'),
+      iconTitleAudioOff: document.getElementById('iconTitleAudioOff'),
       upgradeDot: document.getElementById('upgradeDot'),
       workshopModal: document.getElementById('workshopModal'),
       workshopSheet: document.getElementById('workshopSheet'),
@@ -3457,8 +3605,9 @@
       worldScale = computeWorldScale();
       const bottomClear = Z_MAX * worldScale + (viewH < 500 ? 18 : (viewW >= 1024 ? 22 : (viewW < 640 ? 30 : 24)));
       const minGroundY = viewH < 500 ? 156 : (viewW >= 1024 ? 250 : 200);
+      const isPortraitTitle = viewW < 768 || viewH > viewW;
       groundScreenY = game.titleDemo
-        ? viewH * 0.62
+        ? (isPortraitTitle ? viewH * 0.52 : viewH * 0.62)
         : Math.max(minGroundY, Math.min(viewH - cachedDockH - bottomClear, viewH * 0.74));
       worldGroundY = groundScreenY / worldScale;
       if (!game.titleDemo) {
@@ -3666,7 +3815,8 @@
       updateHudVisibility();
       resize();
 
-      game.camX = isDemo ? Math.max(0, OBELISK_X - visibleWorldWidth() * 0.5) : 0;
+      const demoAnchor = (viewW >= 768 && viewW >= viewH) ? 0.64 : 0.5;
+      game.camX = isDemo ? Math.max(0, OBELISK_X - visibleWorldWidth() * demoAnchor) : 0;
       game.camTargetX = game.camX;
       clampCamera();
 
@@ -5666,7 +5816,8 @@
       const visW = visibleWorldWidth();
       if (WORLD_W <= visW) { clampCamera(); return; }
       if (game.titleDemo) {
-        game.camTargetX = OBELISK_X - visW * 0.5 + Math.sin(game.time * 0.25) * 130;
+        const demoAnchor = (viewW >= 768 && viewW >= viewH) ? 0.64 : 0.5;
+        game.camTargetX = OBELISK_X - visW * demoAnchor + Math.sin(game.time * 0.25) * 105;
         game.camX += (game.camTargetX - game.camX) * (1 - Math.exp(-2.6 * dt));
         clampCamera(); return;
       }
@@ -8580,14 +8731,25 @@
       const frontierIdx = Math.min(save.unlockedStage, STAGES.length - 1);
       const earnedStars = getCampaignStarsEarned();
       const maxStars = STAGES.length * 3;
-      el.titleStageBadge.textContent = `Stage ${STAGE_NUMS[frontierIdx]}`;
+      const stageLabel = `Stage ${STAGE_NUMS[frontierIdx]}`;
+      const stageName = STAGES[frontierIdx].name;
+      el.titleStageBadge.textContent = stageLabel;
+      if (el.titleStageName) el.titleStageName.textContent = stageName;
+      if (el.titleCampaignStars) el.titleCampaignStars.textContent = `${earnedStars} / ${maxStars} ★`;
       if (el.titleProgressText) {
-        el.titleProgressText.textContent = `Frontier: ${STAGES[frontierIdx].name} · ${earnedStars} / ${maxStars} ★`;
+        el.titleProgressText.textContent = `${earnedStars} / ${maxStars} ★`;
+      }
+      if (el.titleMobileFrontier) {
+        el.titleMobileFrontier.textContent = `Frontier · ${stageName}`;
+      }
+      if (el.titleTopStars) el.titleTopStars.textContent = save.stars;
+      if (el.titleEndlessStat) {
+        el.titleEndlessStat.textContent = save.bestEndlessWave > 0 ? `Best W${save.bestEndlessWave}` : '∞';
       }
       if (el.campaignStarsText) {
         el.campaignStarsText.textContent = `${earnedStars} / ${maxStars}`;
       }
-      el.titleStars.textContent = save.stars;
+      el.titleStars.textContent = `${save.stars} ★`;
       el.workshopStars.textContent = save.stars;
 
       const canBuy = UPGRADE_DEFS.some(d => {
@@ -8595,12 +8757,16 @@
         return lv < d.max && save.stars >= upgradeCost(d, lv);
       });
       el.upgradeDot.classList.toggle('hidden', !canBuy);
+      if (el.titleUpgradeDot) el.titleUpgradeDot.classList.toggle('hidden', !canBuy);
 
       document.body.classList.toggle('alpine-day', !isNightSky());
 
       el.btnAudio.setAttribute('aria-pressed', String(save.prefs.muted));
       el.iconAudioOn.classList.toggle('hidden', save.prefs.muted);
       el.iconAudioOff.classList.toggle('hidden', !save.prefs.muted);
+      if (el.btnTitleAudio) el.btnTitleAudio.setAttribute('aria-pressed', String(save.prefs.muted));
+      if (el.iconTitleAudioOn) el.iconTitleAudioOn.classList.toggle('hidden', save.prefs.muted);
+      if (el.iconTitleAudioOff) el.iconTitleAudioOff.classList.toggle('hidden', !save.prefs.muted);
       el.toggleSfx.classList.toggle('on', save.prefs.sfx && !save.prefs.muted);
       el.toggleMusic.classList.toggle('on', save.prefs.music && !save.prefs.muted);
       el.toggleNightSky.classList.toggle('on', isNightSky());
@@ -9751,6 +9917,16 @@
     document.getElementById('btnStartEndless').addEventListener('click', () => { sfx.unlock(); sfx.popOff(); el.titleOverlay.classList.add('hidden'); canvas.style.cursor = 'crosshair'; startStage(0, 'endless', false); });
     document.getElementById('btnTitleUpgrades').addEventListener('click', () => { sfx.unlock(); openWorkshop(false); });
     document.getElementById('btnTitleStages').addEventListener('click', () => { sfx.unlock(); openMenu('sieges'); });
+    if (el.btnTitleAudio) {
+      el.btnTitleAudio.addEventListener('click', () => {
+        sfx.unlock();
+        save.prefs.muted = !save.prefs.muted;
+        sfx.syncMute();
+        persistSave();
+        updateHudStatic();
+        if (!save.prefs.muted) sfx.tap();
+      });
+    }
 
     el.toggleSfx.addEventListener('click', () => {
       sfx.unlock(); save.prefs.muted = false; save.prefs.sfx = !save.prefs.sfx; sfx.syncMute(); persistSave(); updateHudStatic();

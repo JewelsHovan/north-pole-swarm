@@ -1,6 +1,6 @@
-# North Pole Swarm (`v1.0.0`)
+# Snowbrawl (`v1.1.0`)
 
-A single-file HTML5 Canvas 2.5D Christmas Stickman Wars strategy game built with an Arctic Liquid Glass UI, direct 1-unit hero control, a hand-painted campaign war map, and an interactive Santa's Workshop Forge.
+A single-file HTML5 Canvas 2.5D Christmas Stickman Siege strategy game featuring an Arctic Vanguard left-rail title screen, Arctic Liquid Glass battle HUD, direct 1-unit hero control, a hand-painted North Pole campaign war map, and an interactive Santa's Workshop Forge.
 
 Command Santa's elf army across a 3-lane depth battlefield—mine Peppermint Crystals, hold the upper ridge with Snow Archers, form Nutcracker Shield Walls, pilot any unit directly in 8-way 2.5D combat, and trigger **Pop-Off Overdrive** to shatter Krampus's Obsidian Ice Citadel.
 
@@ -8,6 +8,7 @@ Command Santa's elf army across a 3-lane depth battlefield—mine Peppermint Cry
 
 ## Features
 
+- **Arctic Vanguard Title Screen (`v1.1.0`):** Asymmetric left-rail cinematic launch menu on desktop & landscape tablets (leaving 65%+ of the live 2.5D skirmish completely unobstructed) with a tailored portrait iPhone layout and quick audio mute toggle.
 - **2.5D Depth-Lane Battlefield:** Full 8-way movement across three tactical elevation bands—an **Upper Ridge** (`+18%` archer damage), the **Main Snow Road**, and a fast **Low Flank Trail** (`+16%` flanker/bomber speed)—with smooth camera panning and `0.64×–1.65×` zoom.
 - **Direct 1-Unit Hero Control:** Tap any allied elf or press `Tab` to pilot them directly with `WASD` / virtual joystick, manual headshot aiming (`2.2×` crit on Archers), active blocking, dash-lunges, fast-mining, and class specials.
 - **6 Allied Elf Classes + In-Battle Tech Forge:**
@@ -44,7 +45,7 @@ Command Santa's elf army across a 3-lane depth battlefield—mine Peppermint Cry
 
 ## Running Locally
 
-Because `North Pole Swarm` is completely self-contained in [`index.html`](./index.html) with zero build tools or npm dependencies:
+Because **Snowbrawl** is completely self-contained in [`index.html`](./index.html) with zero build tools or npm dependencies:
 
 1. **Direct open:** Double-click `index.html` in any modern browser (Chrome, Safari, Firefox, Edge).
 2. **Local HTTP server (recommended for mobile testing):**
@@ -63,5 +64,5 @@ Because `North Pole Swarm` is completely self-contained in [`index.html`](./inde
 
 ## Repository Structure
 
-- [`index.html`](./index.html) — Complete standalone game build (rendering engine, physics/AI, procedural Web Audio SFX, Arctic Liquid Glass UI, inline WebP war map, and save state via `localStorage`).
+- [`index.html`](./index.html) — Complete standalone game build (rendering engine, physics/AI, procedural Web Audio SFX, Arctic Vanguard title screen, Arctic Liquid Glass HUD, inline WebP war map, and save state via `localStorage`).
 - [`README.md`](./README.md) — Game overview, controls, and setup guide.
