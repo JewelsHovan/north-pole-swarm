@@ -7258,7 +7258,13 @@
       ctx.fill();
     }
 
-    const VEIN_SHARDS = [[-12, 22, -0.25], [0, 32, 0.02], [11, 20, 0.28]];
+    const VEIN_SHARDS = [
+      [-18, 28, -0.34, 7.5],
+      [-9,  41, -0.14, 9.2],
+      [0,   52,  0.02, 11.2],
+      [10,  38,  0.17, 9.0],
+      [18,  25,  0.35, 7.2]
+    ];
     const BARRICADE_Z = [-34, -4, 28];
     const WORKSHOP_BULBS = ['#ffd60a', '#30d158', '#ff453a', '#5ac8fa'];
 
@@ -7635,28 +7641,133 @@
     }
 
     function drawCrystalVein(x, y, isPeppermint, isRich = false, zScale = 1) {
-      const c0 = isRich ? '#ffd60a' : (isPeppermint ? '#ff453a' : '#0a84ff');
-      const c1 = isRich ? (isPeppermint ? '#ff453a' : '#5ac8fa') : (isPeppermint ? '#ff7970' : '#5ac8fa');
-      const c2 = isRich ? (isPeppermint ? '#fff4b8' : '#e0f7ff') : (isPeppermint ? '#ffffff' : '#ccefff');
-      ctx.save(); ctx.translate(x, y); ctx.scale(zScale, zScale);
-      // 2.5D Ground contact shadow
-      ctx.fillStyle = 'rgba(10, 22, 40, 0.24)';
-      ctx.beginPath(); ctx.ellipse(2, 3, isRich ? 22 : 17, isRich ? 6.5 : 5, 0, 0, Math.PI * 2); ctx.fill();
-      if (isRich) {
-        ctx.globalAlpha = 0.45;
-        ctx.drawImage(SPRITES.glowGold, -34, -48, 68, 68);
-        ctx.globalAlpha = 1;
-      }
-      const scaleH = isRich ? 1.24 : 1;
-      for (let i = 0; i < 3; i++) {
+      const darkCol  = isRich ? '#c47b00' : (isPeppermint ? '#b81d24' : '#084ca3');
+      const midCol   = isRich ? '#ffb800' : (isPeppermint ? '#ff3b30' : '#0a84ff');
+      const litCol   = isRich ? '#ffe45e' : (isPeppermint ? '#ff7d73' : '#64d2ff');
+      const edgeCol  = isRich ? '#fff7cc' : (isPeppermint ? '#ffe5e3' : '#e0f7ff');
+      const glowSp   = isRich ? SPRITES.glowGold : (isPeppermint ? SPRITES.glowRed : SPRITES.glowIce);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(zScale, zScale);
+
+      const scaleH = isRich ? 1.22 : 1.0;
+
+      // 1. 2.5D Ground Contact Shadow + Ambient Crystal Glow (zero-cost pre-baked sprite!)
+      ctx.fillStyle = 'rgba(10, 22, 40, 0.30)';
+      ctx.beginPath();
+      ctx.ellipse(2, 4, isRich ? 34 : 27, isRich ? 10 : 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = isRich ? 0.62 : 0.36;
+      const gSize = isRich ? 108 : 84;
+      ctx.drawImage(glowSp, -gSize * 0.5, -gSize * 0.72, gSize, gSize);
+      ctx.globalAlpha = 1;
+
+      // 2. Grounded Frost-Slate Rock Pedestal (bold contrast against bright white snow!)
+      ctx.fillStyle = '#253852';
+      ctx.beginPath();
+      ctx.moveTo(-26, 4);
+      ctx.lineTo(-22, -6);
+      ctx.lineTo(-10, -10);
+      ctx.lineTo(4, -9);
+      ctx.lineTo(18, -7);
+      ctx.lineTo(26, 4);
+      ctx.quadraticCurveTo(0, 9, -26, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#3c5678';
+      ctx.beginPath();
+      ctx.moveTo(-18, 2);
+      ctx.lineTo(-12, -7);
+      ctx.lineTo(2, -8);
+      ctx.lineTo(14, -4);
+      ctx.lineTo(18, 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3. Five Sculpted Multi-Faceted Crystal Spires
+      ctx.lineJoin = 'round';
+      for (let i = 0; i < VEIN_SHARDS.length; i++) {
         const sh = VEIN_SHARDS[i];
-        ctx.save(); ctx.translate(sh[0], 0); ctx.rotate(sh[2]);
-        ctx.fillStyle = i === 0 ? c0 : (i === 1 ? c1 : c2);
-        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(0, -sh[1] * scaleH); ctx.lineTo(6, 0); ctx.closePath(); ctx.fill();
+        const h = sh[1] * scaleH;
+        const w = sh[3] * (isRich ? 1.12 : 1.0);
+        const shoulderY = -h * 0.66;
+
+        ctx.save();
+        ctx.translate(sh[0], -2);
+        ctx.rotate(sh[2]);
+
+        // Left shaded facet
+        ctx.fillStyle = i % 2 === 0 ? midCol : darkCol;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.78, 0);
+        ctx.lineTo(-w, shoulderY);
+        ctx.lineTo(0, -h);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right sunlit facet
+        ctx.fillStyle = i === 2 ? litCol : (i % 2 === 0 ? litCol : midCol);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -h);
+        ctx.lineTo(w, shoulderY);
+        ctx.lineTo(w * 0.78, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp peppermint / frost specular diagonal gleam
+        ctx.fillStyle = edgeCol;
+        ctx.globalAlpha = i === 2 ? 0.82 : 0.56;
+        ctx.beginPath();
+        ctx.moveTo(0, -h + 1.5);
+        ctx.lineTo(w * 0.45, shoulderY);
+        ctx.lineTo(0, shoulderY + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Subtle dark crystal silhouette edge so mines ALWAYS pop over bright snow
+        ctx.strokeStyle = 'rgba(12, 22, 40, 0.46)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.78, 0);
+        ctx.lineTo(-w, shoulderY);
+        ctx.lineTo(0, -h);
+        ctx.lineTo(w, shoulderY);
+        ctx.lineTo(w * 0.78, 0);
+        ctx.stroke();
+
         ctx.restore();
       }
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + 0.5 * Math.sin(game.time * 4 + x)})`;
-      ctx.beginPath(); ctx.arc(0, -28 * scaleH, isRich ? 4 : 3.2, 0, Math.PI * 2); ctx.fill();
+
+      // Snow lip tucked across front stones so mine feels naturally bedded into drift
+      ctx.fillStyle = 'rgba(225, 242, 255, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(-12, 4, 8, 2.6, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(11, 4.5, 9, 2.8, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Pulsing 4-Point Sparkle Glint atop the main crystal spire
+      const tw = 0.55 + 0.45 * Math.sin(game.time * 4.4 + x * 0.05);
+      const starY = -52 * scaleH - 3;
+      const sr = (isRich ? 7.2 : 5.2) * (0.85 + tw * 0.28);
+      ctx.fillStyle = isRich ? `rgba(255, 246, 178, ${tw.toFixed(2)})` : `rgba(255, 255, 255, ${tw.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, starY - sr);
+      ctx.lineTo(sr * 0.28, starY - sr * 0.28);
+      ctx.lineTo(sr, starY);
+      ctx.lineTo(sr * 0.28, starY + sr * 0.28);
+      ctx.lineTo(0, starY + sr);
+      ctx.lineTo(-sr * 0.28, starY + sr * 0.28);
+      ctx.lineTo(-sr, starY);
+      ctx.lineTo(-sr * 0.28, starY - sr * 0.28);
+      ctx.closePath();
+      ctx.fill();
+
       ctx.restore();
     }
 
@@ -9061,18 +9172,18 @@
         miniCtx.fillRect(enemyBx - hpW * 0.5 + hpW * (1 - enemyHpR), hpY, hpW * enemyHpR, hpH);
       }
 
-      // 5b. Tactical Field Markers: Rich Midfield Vein (Gold Diamond) & Custom Hold Rally Flag (Blue Pennant)
+      // 5b. Tactical Field Markers: Crystal Mines (Peppermint Home Diamonds + Bold Gold Rich Vein) & Hold Rally Flag
       const laneSpan = Math.max(3, mh - groundY - 3 * s);
       for (const v of ALLY_VEINS) {
-        if (!v.rich) continue;
         const vx = toX(v.x);
         const vy = groundY + ((clampZ(v.z || 0) - Z_MIN) / (Z_MAX - Z_MIN)) * laneSpan;
-        miniCtx.fillStyle = '#ffd60a';
+        const dr = v.rich ? 3.5 * s : 2.3 * s;
+        miniCtx.fillStyle = v.rich ? '#ffd60a' : '#ff6b63';
         miniCtx.beginPath();
-        miniCtx.moveTo(vx, vy - 3.2 * s);
-        miniCtx.lineTo(vx + 3.0 * s, vy);
-        miniCtx.lineTo(vx, vy + 3.2 * s);
-        miniCtx.lineTo(vx - 3.0 * s, vy);
+        miniCtx.moveTo(vx, vy - dr);
+        miniCtx.lineTo(vx + dr * 0.9, vy);
+        miniCtx.lineTo(vx, vy + dr);
+        miniCtx.lineTo(vx - dr * 0.9, vy);
         miniCtx.closePath();
         miniCtx.fill();
       }
