@@ -78,8 +78,13 @@
     /* ===================================================================== */
     /* UNIFIED CARVED TIMBER & BRASS GAME HUD (0ms BLUR ON LIVE 60FPS CANVAS)*/
     /* ===================================================================== */
-    #topHud, #bottomDock { contain: layout style; }
-    #gameCanvas { will-change: transform; transform: translateZ(0); touch-action: none; }
+    .hidden { display: none !important; }
+    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    #topHud { position: fixed; top: 0; left: 0; right: 0; z-index: 20; contain: layout style; }
+    #bottomDock { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; contain: layout style; }
+    #titleOverlay { position: fixed; inset: 0; z-index: 30; }
+    .ios-sheet-backdrop { position: fixed; inset: 0; z-index: 40; }
+    #resultModal { z-index: 50; }
 
     .liquid-glass {
       background:
@@ -3920,12 +3925,12 @@
     ];
 
     const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
     const miniCanvas = document.getElementById('minimapCanvas');
     const miniCtx = miniCanvas.getContext('2d', { alpha: false }) || miniCanvas.getContext('2d');
 
-    let viewW = window.innerWidth;
-    let viewH = window.innerHeight;
+    let viewW = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+    let viewH = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 800);
     const isTouchDevice = Boolean((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window && window.innerWidth <= 1024));
     let dprCap = isTouchDevice ? 1.75 : 2.0;
     let dpr = Math.min(window.devicePixelRatio || 1, dprCap);
@@ -4625,12 +4630,14 @@
     }
 
     function resize() {
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
+      const rawW = window.innerWidth || document.documentElement.clientWidth || 0;
+      const rawH = window.innerHeight || document.documentElement.clientHeight || 0;
+      viewW = Math.max(320, rawW || viewW || 1280);
+      viewH = Math.max(240, rawH || viewH || 800);
       dpr = Math.min(window.devicePixelRatio || 1, dprCap);
 
-      canvas.width = Math.floor(viewW * dpr);
-      canvas.height = Math.floor(viewH * dpr);
+      canvas.width = Math.max(1, Math.floor(viewW * dpr));
+      canvas.height = Math.max(1, Math.floor(viewH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
@@ -13042,8 +13049,15 @@
       } else {
         lastTs = performance.now();
         sfx.resumeIfActive();
+        resize();
+        render(lastTs);
         drawMinimap(lastTs, true);
       }
+    });
+    window.addEventListener('pageshow', () => {
+      lastTs = performance.now();
+      resize();
+      render(lastTs);
     });
 
     window.addEventListener('themechange', () => {
@@ -13064,40 +13078,47 @@
     let emaFrameMs = 16.67;
     let slowFrameStreak = 0;
     let dprAdapted = false;
+    let frameErrCount = 0;
 
     function loop(ts) {
+      requestAnimationFrame(loop);
       if (document.hidden) {
         lastTs = ts;
-        requestAnimationFrame(loop);
         return;
       }
-      const rawMs = ts - lastTs;
-      const realDt = Math.min(0.05, Math.max(0.001, rawMs * 0.001));
-      lastTs = ts;
+      try {
+        const rawMs = ts - lastTs;
+        const realDt = Math.min(0.05, Math.max(0.001, rawMs * 0.001));
+        lastTs = ts;
 
-      // Adaptive DPR Smoothness Guard: fast recovery if mobile/older GPU sustains > 22ms frame times
-      if (!dprAdapted && dpr > 1.35 && rawMs > 0 && rawMs < 120 && !game.paused) {
-        emaFrameMs = emaFrameMs * 0.90 + rawMs * 0.10;
-        if (emaFrameMs > 22) {
-          slowFrameStreak++;
-          if (slowFrameStreak >= 50) {
-            dprAdapted = true;
-            dprCap = isTouchDevice ? 1.35 : 1.5;
-            resize();
+        // Adaptive DPR Smoothness Guard: fast recovery if mobile/older GPU sustains > 22ms frame times
+        if (!dprAdapted && dpr > 1.35 && rawMs > 0 && rawMs < 120 && !game.paused) {
+          emaFrameMs = emaFrameMs * 0.90 + rawMs * 0.10;
+          if (emaFrameMs > 22) {
+            slowFrameStreak++;
+            if (slowFrameStreak >= 50) {
+              dprAdapted = true;
+              dprCap = isTouchDevice ? 1.35 : 1.5;
+              resize();
+            }
+          } else if (slowFrameStreak > 0) {
+            slowFrameStreak--;
           }
-        } else if (slowFrameStreak > 0) {
-          slowFrameStreak--;
+        }
+
+        if (!game.titleDemo && !game.paused && !game.over && !game.collapsing && game.controlledId === null) {
+          if (keysDown['arrowleft'] || keysDown['a']) { if (game.camMode === 'auto' || game.camMode === 'close') game.camMode = 'free'; game.camX -= (520 / worldScale) * realDt; clampCamera(); }
+          if (keysDown['arrowright'] || keysDown['d']) { if (game.camMode === 'auto' || game.camMode === 'close') game.camMode = 'free'; game.camX += (520 / worldScale) * realDt; clampCamera(); }
+        }
+        update(realDt);
+        render(ts);
+        updateHudFrame(ts);
+      } catch (err) {
+        if (frameErrCount < 3) {
+          frameErrCount++;
+          console.error('Snowbrawl frame error:', err);
         }
       }
-
-      if (!game.titleDemo && !game.paused && !game.over && !game.collapsing && game.controlledId === null) {
-        if (keysDown['arrowleft'] || keysDown['a']) { if (game.camMode === 'auto' || game.camMode === 'close') game.camMode = 'free'; game.camX -= (520 / worldScale) * realDt; clampCamera(); }
-        if (keysDown['arrowright'] || keysDown['d']) { if (game.camMode === 'auto' || game.camMode === 'close') game.camMode = 'free'; game.camX += (520 / worldScale) * realDt; clampCamera(); }
-      }
-      update(realDt);
-      render(ts);
-      updateHudFrame(ts);
-      requestAnimationFrame(loop);
     }
 
     buildUnitDock();
@@ -13106,6 +13127,7 @@
     startStage(0, 'campaign', true);
     syncAccountUi();
     updateHudStatic();
+    render(performance.now());
     requestAnimationFrame(loop);
   })();
   </script>
